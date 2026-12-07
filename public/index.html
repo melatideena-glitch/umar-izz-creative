@@ -16,7 +16,7 @@
     }
     .wrap {
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
     }
     .panel {
       background: #111827;
@@ -26,6 +26,7 @@
       box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
     h1 { margin: 0 0 18px 0; font-size: 22px; }
+    h2 { margin: 0 0 12px 0; font-size: 16px; color: #e2e8f0; }
     label { display: block; font-size: 13px; color: #9ca3af; margin: 14px 0 6px; }
     input, select, textarea {
       width: 100%;
@@ -37,7 +38,7 @@
       padding: 12px;
       font-size: 14px;
     }
-    textarea { min-height: 85px; resize: vertical; }
+    textarea { min-height: 80px; resize: vertical; }
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -45,6 +46,11 @@
     }
     @media (max-width: 560px) {
       .row-2 { grid-template-columns: 1fr; }
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #93c5fd;
     }
     .btn-primary {
       width: 100%;
@@ -99,11 +105,6 @@
     }
     .btn-rec {
       background: #059669;
-      text-align: center;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
     .btn-rec:disabled { background: #4b5563; cursor: not-allowed; }
     .download-link {
@@ -118,6 +119,52 @@
       text-decoration: none;
       font-size: 14px;
     }
+    .script-panel {
+      margin-top: 20px;
+      background: #090d16;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .script-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-copy {
+      padding: 8px 12px;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-copy:hover { background: #334155; }
+    .scene-item {
+      border-top: 1px solid #1e293b;
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .scene-item:first-of-type {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }
+    .scene-meta {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .scene-input {
+      min-height: 54px;
+      font-size: 13px;
+      padding: 9px 10px;
+    }
   </style>
 </head>
 <body>
@@ -126,7 +173,7 @@
       <h1>🎬 Studio Animasi Ide Cerita</h1>
 
       <label>Ide Cerita</label>
-      <textarea id="ideaInput" placeholder="Contoh: buatin tentang bagaimana dinosaurus punah"></textarea>
+      <textarea id="ideaInput" placeholder="Contoh: buatin bagaimana jika indonesia masih jadi negara kerajaan"></textarea>
 
       <div class="row-2">
         <div>
@@ -147,6 +194,29 @@
         </div>
       </div>
 
+      <div class="row-2">
+        <div>
+          <label>Durasi per Adegan</label>
+          <select id="durationSelect" onchange="updateTotalEstimate()">
+            <option value="3">3 detik / adegan</option>
+            <option value="4" selected>4 detik / adegan</option>
+            <option value="5">5 detik / adegan</option>
+            <option value="6">6 detik / adegan</option>
+            <option value="8">8 detik / adegan</option>
+          </select>
+        </div>
+        <div>
+          <label>Jumlah Adegan</label>
+          <select id="sceneCountSelect" onchange="updateTotalEstimate()">
+            <option value="3">3 adegan</option>
+            <option value="4">4 adegan</option>
+            <option value="5" selected>5 adegan</option>
+            <option value="6">6 adegan</option>
+          </select>
+        </div>
+      </div>
+      <div class="hint" id="totalEstimate">Estimasi total durasi: 20 detik</div>
+
       <button class="btn-primary" id="generateBtn" onclick="createAnimation()">Buat Video Animasi</button>
       <div class="status" id="statusMsg"></div>
 
@@ -159,6 +229,14 @@
           <button class="btn-sec btn-rec" id="recordBtn" onclick="playAnimation(true)">🎥 Rekam &amp; Siapkan Video</button>
         </div>
         <a id="downloadVideoLink" class="download-link" download="animasi-cerita.webm">⬇️ Download Hasil Video (.WEBM)</a>
+
+        <div class="script-panel">
+          <div class="script-header">
+            <h2 id="scriptTitle">📝 Naskah Adegan</h2>
+            <button class="btn-copy" onclick="copyAllScript()">📋 Salin Semua Naskah</button>
+          </div>
+          <div id="sceneList"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -173,6 +251,52 @@
       y: ((i * 53) % 600) / 1000,
       r: (i % 3) + 1.2
     }));
+
+    function updateTotalEstimate() {
+      const dur = Number(document.getElementById('durationSelect').value) || 4;
+      const cnt = Number(document.getElementById('sceneCountSelect').value) || 5;
+      document.getElementById('totalEstimate').textContent =
+        `Estimasi total durasi: ${dur * cnt} detik (${cnt} adegan × ${dur} detik)`;
+    }
+
+    function renderScriptEditor() {
+      const container = document.getElementById('sceneList');
+      const titleEl = document.getElementById('scriptTitle');
+      if (!animationData?.scenes?.length) return;
+
+      titleEl.textContent = animationData.title
+        ? `📝 Naskah: ${animationData.title}`
+        : '📝 Naskah Adegan';
+
+      container.innerHTML = '';
+      animationData.scenes.forEach((scene, idx) => {
+        const item = document.createElement('div');
+        item.className = 'scene-item';
+
+        const meta = document.createElement('div');
+        meta.className = 'scene-meta';
+        meta.textContent = `Adegan ${idx + 1} (${scene.durationSec || 4} detik)`;
+
+        const input = document.createElement('textarea');
+        input.className = 'scene-input';
+        input.value = scene.caption || '';
+        input.oninput = () => {
+          animationData.scenes[idx].caption = input.value;
+        };
+
+        item.appendChild(meta);
+        item.appendChild(input);
+        container.appendChild(item);
+      });
+    }
+
+    function copyAllScript() {
+      if (!animationData?.scenes?.length) return;
+      const text = animationData.scenes
+        .map((s, idx) => `Adegan ${idx + 1}: ${s.caption || ''}`)
+        .join('\n');
+      navigator.clipboard?.writeText(text);
+    }
 
     function applyCanvasRatio(ratio) {
       const canvas = document.getElementById('animCanvas');
@@ -400,6 +524,8 @@
       const idea = document.getElementById('ideaInput').value.trim();
       const ratio = document.getElementById('ratioSelect').value;
       const visualStyle = document.getElementById('styleSelect').value;
+      const sceneDuration = Number(document.getElementById('durationSelect').value) || 4;
+      const sceneCount = Number(document.getElementById('sceneCountSelect').value) || 5;
       const btn = document.getElementById('generateBtn');
       const status = document.getElementById('statusMsg');
       const stageBox = document.getElementById('stageBox');
@@ -411,7 +537,7 @@
       }
 
       btn.disabled = true;
-      btn.textContent = 'Sedang menyusun adegan animasi...';
+      btn.textContent = 'Sedang menyusun adegan & naskah...';
       stageBox.style.display = 'none';
       applyCanvasRatio(ratio);
 
@@ -419,12 +545,13 @@
         const res = await fetch('/api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idea, ratio, visualStyle })
+          body: JSON.stringify({ idea, ratio, visualStyle, sceneDuration, sceneCount })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal membuat animasi');
 
         animationData = data;
+        renderScriptEditor();
         stageBox.style.display = 'block';
         playAnimation(false);
       } catch (err) {
