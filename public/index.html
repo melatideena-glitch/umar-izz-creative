@@ -215,6 +215,24 @@
           </select>
         </div>
       </div>
+
+      <div class="row-2">
+        <div>
+          <label>Suara Narator</label>
+          <select id="narratorVoiceSelect">
+            <option value="none">Tanpa suara narator</option>
+          </select>
+        </div>
+        <div>
+          <label>Kecepatan &amp; Nada Narator</label>
+          <select id="narratorToneSelect">
+            <option value="normal">Normal &amp; Jelas</option>
+            <option value="energetic">Ceria &amp; Lebih Cepat</option>
+            <option value="dramatic">Tenang &amp; Dramatis</option>
+          </select>
+        </div>
+      </div>
+
       <div class="hint" id="totalEstimate">Estimasi total durasi: 20 detik</div>
 
       <button class="btn-primary" id="generateBtn" onclick="createAnimation()">Buat Video Animasi</button>
@@ -245,12 +263,80 @@
     let animationData = null;
     let rafId = null;
     let startTime = 0;
+    let availableVoices = [];
 
-    const stars = Array.from({ length: 36 }, (_, i) => ({
+    const stars = Array.from({ length: 42 }, (_, i) => ({
       x: ((i * 97) % 1000) / 1000,
       y: ((i * 53) % 600) / 1000,
       r: (i % 3) + 1.2
     }));
+
+    function loadBrowserVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const select = document.getElementById('narratorVoiceSelect');
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+
+      availableVoices = voices;
+      const previousVal = select.value;
+      select.innerHTML = '<option value="none">Tanpa suara narator</option>';
+
+      const sorted = [...voices].sort((a, b) => {
+        const aId = a.lang?.toLowerCase().startsWith('id') ? -1 : 0;
+        const bId = b.lang?.toLowerCase().startsWith('id') ? -1 : 0;
+        return aId - bId;
+      });
+
+      sorted.forEach((v, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(voices.indexOf(v));
+        const tag = v.lang?.toLowerCase().startsWith('id') ? ' [ID]' : ` [${v.lang}]`;
+        opt.textContent = `${v.name}${tag} #${idx + 1}`;
+        select.appendChild(opt);
+      });
+
+      const firstIndo = sorted.find(v => v.lang?.toLowerCase().startsWith('id'));
+      if (firstIndo && previousVal === 'none') {
+        select.value = String(voices.indexOf(firstIndo));
+      } else if (previousVal) {
+        select.value = previousVal;
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadBrowserVoices();
+      window.speechSynthesis.onvoiceschanged = loadBrowserVoices;
+    }
+
+    function speakSceneCaption(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      const voiceSelectVal = document.getElementById('narratorVoiceSelect').value;
+      if (voiceSelectVal === 'none') return;
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const voiceIdx = Number(voiceSelectVal);
+      if (availableVoices[voiceIdx]) {
+        utter.voice = availableVoices[voiceIdx];
+        utter.lang = availableVoices[voiceIdx].lang || 'id-ID';
+      } else {
+        utter.lang = 'id-ID';
+      }
+
+      const tone = document.getElementById('narratorToneSelect').value;
+      if (tone === 'energetic') {
+        utter.rate = 1.15;
+        utter.pitch = 1.15;
+      } else if (tone === 'dramatic') {
+        utter.rate = 0.9;
+        utter.pitch = 0.9;
+      } else {
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+      }
+
+      window.speechSynthesis.speak(utter);
+    }
 
     function updateTotalEstimate() {
       const dur = Number(document.getElementById('durationSelect').value) || 4;
@@ -331,6 +417,52 @@
       });
     }
 
+    function drawCrown(ctx, cx, cy, scale, accent, gold) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = gold;
+      ctx.beginPath();
+      ctx.moveTo(-54, 24);
+      ctx.lineTo(-64, -24);
+      ctx.lineTo(-26, 4);
+      ctx.lineTo(0, -36);
+      ctx.lineTo(26, 4);
+      ctx.lineTo(64, -24);
+      ctx.lineTo(54, 24);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(0, -8, 7, 0, Math.PI * 2);
+      ctx.arc(-32, 6, 5, 0, Math.PI * 2);
+      ctx.arc(32, 6, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawCityTowers(ctx, w, groundY, progress, accent) {
+      const towers = [0.14, 0.26, 0.68, 0.82];
+      towers.forEach((pos, idx) => {
+        const bx = w * pos;
+        const bw = Math.max(36, w * 0.08);
+        const bh = hFactor(w, idx) * (0.75 + 0.25 * Math.sin(progress * Math.PI));
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(bx - bw / 2, groundY - bh, bw, bh);
+
+        ctx.fillStyle = accent + '88';
+        ctx.fillRect(bx - bw / 4, groundY - bh + 12, bw / 2, 6);
+      });
+    }
+
+    function hFactor(w, idx) {
+      const base = w * 0.22;
+      return base + ((idx % 2) * 35);
+    }
+
     function drawDinosaur(ctx, x, y, scale, t) {
       ctx.save();
       ctx.translate(x, y);
@@ -372,8 +504,8 @@
       const h = canvas.height;
 
       const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, scene.bgTop || '#0f172a');
-      grad.addColorStop(1, scene.bgBottom || '#1e293b');
+      grad.addColorStop(0, scene.bgTop || '#064e3b');
+      grad.addColorStop(1, scene.bgBottom || '#020617');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
@@ -385,11 +517,34 @@
         ctx.fill();
       });
 
-      const accent = scene.accent || '#38bdf8';
-      ctx.fillStyle = accent + '22';
+      const accent = scene.accent || '#34d399';
+      const secondary = scene.secondaryAccent || '#fbbf24';
+      const centerY = h * 0.41;
+      const radius = Math.min(w, h) * (0.21 + 0.025 * Math.sin(localProgress * Math.PI));
+
+      ctx.fillStyle = accent + '28';
       ctx.beginPath();
-      ctx.arc(w * 0.5, h * 0.42, Math.min(w, h) * (0.24 + 0.03 * Math.sin(globalTime * 2)), 0, Math.PI * 2);
+      ctx.arc(w * 0.5, centerY, radius * 1.25, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.fillStyle = accent + '66';
+      ctx.beginPath();
+      ctx.arc(w * 0.5, centerY, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      const theme = scene.visualTheme || 'kingdom';
+      const scale = Math.max(0.75, Math.min(w, h) / 560);
+      if (theme === 'kingdom') {
+        drawCrown(ctx, w * 0.5, centerY + Math.sin(globalTime * 3) * 6, scale, accent, secondary);
+      } else if (theme === 'futuristic') {
+        drawCityTowers(ctx, w, h * 0.72, localProgress, accent);
+        drawCrown(ctx, w * 0.5, centerY, scale * 0.75, secondary, accent);
+      } else {
+        ctx.fillStyle = secondary + 'cc';
+        ctx.beginPath();
+        ctx.arc(w * 0.5, centerY, radius * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       if (scene.showMeteor) {
         const mx = w * (0.85 - localProgress * 0.65);
@@ -429,21 +584,14 @@
         ctx.lineTo(w * 0.96, groundY);
         ctx.closePath();
         ctx.fill();
-
-        const plumeOffset = (localProgress * 50) % 50;
-        ctx.fillStyle = 'rgba(248, 250, 252, 0.22)';
-        ctx.beginPath();
-        ctx.arc(w * 0.78, groundY - h * 0.21 - plumeOffset, 24 + localProgress * 18, 0, Math.PI * 2);
-        ctx.fill();
       }
 
       if (scene.showDinosaurSilhouette) {
         const dinoX = w * (0.2 + localProgress * 0.35);
-        const scale = Math.max(0.7, Math.min(w, h) / 620);
         drawDinosaur(ctx, dinoX, groundY - 24 * scale, scale, globalTime);
       }
 
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
       const boxH = Math.max(110, h * 0.16);
       ctx.fillRect(24, h - boxH - 24, w - 48, boxH);
 
@@ -456,6 +604,7 @@
     function playAnimation(shouldRecord) {
       if (!animationData || !animationData.scenes?.length) return;
       if (rafId) cancelAnimationFrame(rafId);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
       const canvas = document.getElementById('animCanvas');
       const ctx = canvas.getContext('2d');
@@ -488,6 +637,7 @@
         recBtn.textContent = '⏺️ Sedang merekam...';
       }
 
+      let lastSpokenIdx = -1;
       startTime = performance.now();
 
       function tick(now) {
@@ -510,6 +660,11 @@
             break;
           }
           acc += durations[i];
+        }
+
+        if (activeIdx !== lastSpokenIdx) {
+          lastSpokenIdx = activeIdx;
+          speakSceneCaption(scenes[activeIdx].caption || '');
         }
 
         const localProgress = Math.min(1, Math.max(0, (elapsed - acc) / durations[activeIdx]));
