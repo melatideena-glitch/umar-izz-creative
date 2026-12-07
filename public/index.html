@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Animasi Doodle Multi-AI</title>
+  <title>Studio Animasi Visual Multi-AI</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -25,7 +25,7 @@
     h1 { margin: 0 0 16px 0; font-size: 22px; }
     h2 { margin: 0 0 10px 0; font-size: 16px; color: #e2e8f0; }
     label { display: block; font-size: 13px; color: #9ca3af; margin: 12px 0 6px; }
-    input, select, textarea {
+    select, textarea, input {
       width: 100%;
       box-sizing: border-box;
       background: #090d16;
@@ -113,23 +113,23 @@
 <body>
   <div class="wrap">
     <div class="panel">
-      <h1>🎨 Studio Animasi Doodle Multi-AI</h1>
+      <h1>🎨 Studio Animasi Visual Multi-AI</h1>
 
       <label>Ide Cerita</label>
-      <textarea id="ideaInput" placeholder="Contoh: kenapa pentagon bikin heboh dan apa rahasianya"></textarea>
+      <textarea id="ideaInput" placeholder="Contoh: kerajaan kaya raya dengan banyak koin emas, kuda perang, dan istana megah"></textarea>
 
       <div class="row-3">
         <div>
           <label>AI Pembuat Naskah</label>
-          <select id="providerSelect" onchange="syncModelDefault()">
+          <select id="providerSelect" onchange="populateModelOptions()">
             <option value="gemini">Gemini</option>
             <option value="claude">Claude</option>
             <option value="gpt">GPT (OpenAI)</option>
           </select>
         </div>
         <div>
-          <label>Nama Model (Opsional)</label>
-          <input type="text" id="modelInput" placeholder="gemini-3.5-flash-lite" />
+          <label>Pilihan Model</label>
+          <select id="modelSelect"></select>
         </div>
         <div>
           <label>Rasio &amp; Jumlah Adegan</label>
@@ -189,12 +189,12 @@
       </div>
 
       <div class="section-box" id="animSection">
-        <h2>3. Putar &amp; Rekam Animasi Doodle</h2>
+        <h2>3. Putar &amp; Rekam Animasi (Gambar Saja)</h2>
         <div class="row-2">
           <button class="btn-green" id="playAnimBtn" onclick="runAnimation(false)">▶️ Putar Animasi + Suara</button>
           <button class="btn-primary" id="recAnimBtn" onclick="runAnimation(true)">🎥 Rekam Video (.WEBM)</button>
         </div>
-        <a id="downloadLink" class="download-link" download="animasi-doodle.webm">⬇️ Download Hasil Video (.WEBM)</a>
+        <a id="downloadLink" class="download-link" download="animasi-visual.webm">⬇️ Download Hasil Video (.WEBM)</a>
 
         <div class="canvas-frame">
           <canvas id="doodleCanvas" width="540" height="960"></canvas>
@@ -204,17 +204,39 @@
   </div>
 
   <script>
+    const MODEL_PRESETS = {
+      gemini: [
+        { value: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite' },
+        { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+        { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro' }
+      ],
+      claude: [
+        { value: 'claude-sonnet-4-5', label: 'Claude Sonnet 4.5' },
+        { value: 'claude-haiku-4-5', label: 'Claude Haiku 4.5' }
+      ],
+      gpt: [
+        { value: 'gpt-4o-mini', label: 'GPT-4o Mini' },
+        { value: 'gpt-4.1-mini', label: 'GPT-4.1 Mini' },
+        { value: 'gpt-4o', label: 'GPT-4o' }
+      ]
+    };
+
+    function populateModelOptions() {
+      const prov = document.getElementById('providerSelect').value;
+      const sel = document.getElementById('modelSelect');
+      sel.innerHTML = '';
+      (MODEL_PRESETS[prov] || []).forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.value;
+        opt.textContent = m.label;
+        sel.appendChild(opt);
+      });
+    }
+    populateModelOptions();
+
     let projectData = null;
     let totalAudioDurationSec = 24;
     let rafId = null;
-
-    function syncModelDefault() {
-      const prov = document.getElementById('providerSelect').value;
-      const inp = document.getElementById('modelInput');
-      if (prov === 'claude') inp.placeholder = 'claude-sonnet-4-5';
-      else if (prov === 'gpt') inp.placeholder = 'gpt-4o-mini';
-      else inp.placeholder = 'gemini-3.5-flash-lite';
-    }
 
     function pcmToWavBlob(pcmBase64, sampleRate = 24000) {
       const bin = atob(pcmBase64);
@@ -295,10 +317,38 @@
       }
     }
 
+    function detectItemsFromNarration(scene) {
+      const base = Array.isArray(scene.visualItems) && scene.visualItems.length ? [...scene.visualItems] : [];
+      const text = (scene.narration || '').toLowerCase();
+      const keywords = [
+        ['koin', 'coin'],
+        ['emas', 'coin'],
+        ['kuda', 'horse'],
+        ['mahkota', 'crown'],
+        ['raja', 'crown'],
+        ['istana', 'palace'],
+        ['kerajaan', 'palace'],
+        ['pedang', 'sword'],
+        ['keris', 'sword'],
+        ['pulau', 'island'],
+        ['laut', 'island'],
+        ['roket', 'rocket'],
+        ['ufo', 'ufo'],
+        ['alien', 'ufo'],
+        ['bintang', 'star'],
+        ['pohon', 'plant'],
+        ['tanaman', 'plant']
+      ];
+      keywords.forEach(([kw, item]) => {
+        if (text.includes(kw) && !base.includes(item)) base.unshift(item);
+      });
+      return base.length ? base.slice(0, 4) : ['coin', 'crown'];
+    }
+
     async function generateScript() {
       const idea = document.getElementById('ideaInput').value.trim();
       const provider = document.getElementById('providerSelect').value;
-      const model = document.getElementById('modelInput').value.trim();
+      const model = document.getElementById('modelSelect').value;
       const ratio = document.getElementById('ratioSelect').value;
       const sceneCount = Number(document.getElementById('sceneCountSelect').value) || 6;
       const status = document.getElementById('statusMsg');
@@ -316,7 +366,7 @@
       else { canvas.width = 540; canvas.height = 960; }
 
       btn.disabled = true;
-      btn.textContent = 'Menyusun naskah...';
+      btn.textContent = 'Menyusun naskah & objek visual...';
       document.getElementById('scriptVoiceSection').style.display = 'none';
       document.getElementById('animSection').style.display = 'none';
 
@@ -330,12 +380,17 @@
         if (!res.ok) throw new Error(data.error || 'Gagal membuat naskah');
 
         projectData = data;
+        projectData.scenes = projectData.scenes.map(sc => ({
+          ...sc,
+          resolvedItems: detectItemsFromNarration(sc)
+        }));
+
         document.getElementById('fullNarrationBox').value =
           data.fullNarration || data.scenes.map(s => s.narration).join(' ');
 
         document.getElementById('scriptVoiceSection').style.display = 'block';
         document.getElementById('animSection').style.display = 'block';
-        drawDoodleFrame(canvas, projectData.scenes[0], 0, 0, 0);
+        drawVisualScene(canvas, projectData.scenes[0], 0, 0, 0);
 
         await generateFullVoice();
       } catch (err) {
@@ -346,192 +401,237 @@
       }
     }
 
-    function drawProp(ctx, type, x, y, s, accent, panelColor, t) {
-      if (!type || type === 'none') return;
+    function drawVisualObject(ctx, kind, x, y, s, t, accent) {
       ctx.save();
-      ctx.translate(x, y + Math.sin(t * 4) * 5);
+      ctx.translate(x, y);
       ctx.scale(s, s);
       ctx.strokeStyle = '#111827';
       ctx.lineWidth = 4;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
 
-      if (type === 'frame') {
-        ctx.fillStyle = panelColor || '#4a2e1b';
-        ctx.fillRect(-26, -34, 52, 68);
-        ctx.strokeRect(-26, -34, 52, 68);
+      if (kind === 'coin') {
+        ctx.rotate(Math.sin(t * 6) * 0.25);
+        ctx.fillStyle = '#facc15';
         ctx.beginPath();
-        ctx.moveTo(0, -34);
-        ctx.lineTo(0, -52);
-        ctx.stroke();
-      } else if (type === 'plant') {
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(-18, 0, 36, 30);
-        ctx.strokeRect(-18, 0, 36, 30);
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath();
-        ctx.ellipse(-10, -14, 14, 9, -0.3, 0, Math.PI * 2);
-        ctx.ellipse(10, -14, 14, 9, 0.3, 0, Math.PI * 2);
+        ctx.arc(0, 0, 32, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-      } else if (type === 'crown') {
-        ctx.fillStyle = accent || '#facc15';
+        ctx.fillStyle = '#fef08a';
         ctx.beginPath();
-        ctx.moveTo(-24, 14);
-        ctx.lineTo(-28, -14);
-        ctx.lineTo(-10, 2);
-        ctx.lineTo(0, -20);
-        ctx.lineTo(10, 2);
-        ctx.lineTo(28, -14);
-        ctx.lineTo(24, 14);
+        ctx.arc(0, 0, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'horse') {
+        const gallop = Math.sin(t * 12) * 8;
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 44, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(28, -8);
+        ctx.lineTo(48, -36);
+        ctx.lineTo(66, -28);
+        ctx.lineTo(54, -12);
+        ctx.lineTo(36, 4);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-      } else if (type === 'rocket') {
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = '#451a03';
         ctx.beginPath();
-        ctx.ellipse(0, -6, 14, 24, 0, 0, Math.PI * 2);
+        ctx.moveTo(-40, -6);
+        ctx.quadraticCurveTo(-68, -14, -62, 16);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
-      } else if (type === 'box') {
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(-28 + gallop, 16, 10, 26);
+        ctx.fillRect(-10 - gallop, 16, 10, 26);
+        ctx.fillRect(12 + gallop, 16, 10, 26);
+        ctx.fillRect(26 - gallop, 16, 10, 26);
+      } else if (kind === 'crown') {
+        ctx.fillStyle = accent || '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-42, 24);
+        ctx.lineTo(-48, -24);
+        ctx.lineTo(-18, 4);
+        ctx.lineTo(0, -34);
+        ctx.lineTo(18, 4);
+        ctx.lineTo(48, -24);
+        ctx.lineTo(42, 24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'palace') {
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(-46, -12, 92, 54);
+        ctx.strokeRect(-46, -12, 92, 54);
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.moveTo(-58, -12);
+        ctx.lineTo(0, -48);
+        ctx.lineTo(58, -12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(-14, 10, 28, 32);
+        ctx.strokeRect(-14, 10, 28, 32);
+      } else if (kind === 'sword') {
+        ctx.rotate(Math.sin(t * 5) * 0.2 - 0.4);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(-6, -42);
+        ctx.lineTo(6, -42);
+        ctx.lineTo(6, 18);
+        ctx.lineTo(-6, 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-22, 16, 44, 10);
+        ctx.strokeRect(-22, 16, 44, 10);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(-6, 26, 12, 20);
+        ctx.strokeRect(-6, 26, 12, 20);
+      } else if (kind === 'island') {
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 56, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(-4, -26, 8, 32);
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.ellipse(-18, -28, 22, 10, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(18, -28, 22, 10, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'rocket') {
+        ctx.rotate(-0.35);
         ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(-18, -18, 36, 44);
-        ctx.strokeRect(-18, -18, 36, 44);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 38, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(-16, 18);
+        ctx.lineTo(-32, 36);
+        ctx.lineTo(-10, 32);
+        ctx.moveTo(16, 18);
+        ctx.lineTo(32, 36);
+        ctx.lineTo(10, 32);
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'ufo') {
+        ctx.fillStyle = '#6ee7b7';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 46, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(0, -4, 20, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'star') {
+        ctx.rotate(t * 2);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 34 : 15;
+          const a = (i * Math.PI) / 5;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'plant') {
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-20, 4, 40, 32);
+        ctx.strokeRect(-20, 4, 40, 32);
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.arc(-14, -10, 18, 0, Math.PI * 2);
+        ctx.arc(14, -10, 18, 0, Math.PI * 2);
+        ctx.arc(0, -22, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#f5ebd6';
+        ctx.beginPath();
+        ctx.arc(0, -14, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#3b82f6';
+        ctx.fillRect(-22, 12, 44, 38);
+        ctx.strokeRect(-22, 12, 44, 38);
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.arc(-9, -18, 4, 0, Math.PI * 2);
+        ctx.arc(9, -18, 4, 0, Math.PI * 2);
+        ctx.arc(0, -4, 6, 0, Math.PI * 2);
+        ctx.fill();
       }
+
       ctx.restore();
     }
 
-    function drawDoodleFrame(canvas, scene, progress, t, sceneIdx) {
+    function drawVisualScene(canvas, scene, progress, t, sceneIdx) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
       const h = canvas.height;
-      const s = Math.max(0.75, Math.min(w, h) / 560);
+      const s = Math.max(0.75, Math.min(w, h) / 540);
 
       const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, scene.bgTop || '#cbb898');
-      grad.addColorStop(1, scene.bgBottom || '#e8dec8');
+      grad.addColorStop(0, scene.bgTop || '#1e293b');
+      grad.addColorStop(1, scene.bgBottom || '#0f172a');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      ctx.save();
-      const camZoom = 1 + Math.sin(progress * Math.PI) * 0.03;
-      const camPanX = Math.sin(t * 1.4 + sceneIdx) * 8;
-      ctx.translate(w * 0.5 + camPanX, h * 0.5);
-      ctx.scale(camZoom, camZoom);
-      ctx.translate(-w * 0.5, -h * 0.5);
-
-      const ringY = h * 0.44;
-      ctx.fillStyle = scene.ringColor || '#c5a776';
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 4;
+      ctx.fillStyle = scene.groundColor || '#334155';
       ctx.beginPath();
-      ctx.ellipse(w * 0.5, ringY, w * 0.44, h * 0.17, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = scene.panelColor || '#4a2e1b';
-      ctx.fillRect(w * 0.34, ringY - h * 0.21, w * 0.32, h * 0.23);
-      ctx.strokeRect(w * 0.34, ringY - h * 0.21, w * 0.32, h * 0.23);
-
-      drawProp(ctx, scene.leftProp, w * 0.22, ringY + 24 * s, s, scene.accentColor, scene.panelColor, t);
-      drawProp(ctx, scene.rightProp, w * 0.78, ringY + 24 * s, s, scene.accentColor, scene.panelColor, t);
-
-      const bounce = Math.abs(Math.sin(t * 5)) * 6;
-      const charX = w * 0.5;
-      const charY = ringY + 34 * s - bounce;
-
-      ctx.fillStyle = '#1f2937';
-      ctx.fillRect(charX - 18 * s, charY + 26 * s, 14 * s, 34 * s);
-      ctx.fillRect(charX + 4 * s, charY + 26 * s, 14 * s, 34 * s);
-
-      ctx.fillStyle = '#6b7280';
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 4;
-      ctx.fillRect(charX - 24 * s, charY - 12 * s, 48 * s, 44 * s);
-      ctx.strokeRect(charX - 24 * s, charY - 12 * s, 48 * s, 44 * s);
-
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(charX - 2.5 * s, charY - 4 * s, 5 * s, 30 * s);
-
-      ctx.strokeStyle = '#6b7280';
-      ctx.lineWidth = 9 * s;
-      ctx.lineCap = 'round';
-      if (scene.pose === 'panic') {
-        ctx.beginPath();
-        ctx.moveTo(charX - 22 * s, charY - 6 * s);
-        ctx.lineTo(charX - 34 * s, charY - 56 * s);
-        ctx.lineTo(charX - 16 * s, charY - 70 * s);
-        ctx.moveTo(charX + 22 * s, charY - 6 * s);
-        ctx.lineTo(charX + 34 * s, charY - 56 * s);
-        ctx.lineTo(charX + 16 * s, charY - 70 * s);
-        ctx.stroke();
-      } else {
-        const wave = Math.sin(t * 7) * 10 * s;
-        ctx.beginPath();
-        ctx.moveTo(charX - 22 * s, charY - 4 * s);
-        ctx.lineTo(charX - 38 * s, charY + 12 * s + wave);
-        ctx.moveTo(charX + 22 * s, charY - 4 * s);
-        ctx.lineTo(charX + 38 * s, charY + 12 * s - wave);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = '#f5ebd6';
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(charX - 24 * s, charY - 68 * s, 48 * s, 52 * s, 16 * s);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = scene.accentColor || '#f59e0b';
-      ctx.beginPath();
-      ctx.moveTo(charX - 20 * s, charY - 62 * s);
-      ctx.lineTo(charX - 8 * s, charY - 74 * s);
-      ctx.lineTo(charX + 4 * s, charY - 64 * s);
-      ctx.lineTo(charX + 18 * s, charY - 72 * s);
-      ctx.lineTo(charX + 16 * s, charY - 56 * s);
-      ctx.lineTo(charX - 18 * s, charY - 56 * s);
+      ctx.moveTo(0, h * 0.78);
+      ctx.quadraticCurveTo(w * 0.5, h * 0.72, w, h * 0.78);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
       ctx.closePath();
       ctx.fill();
-      ctx.stroke();
 
-      ctx.fillStyle = '#111827';
-      ctx.beginPath();
-      ctx.arc(charX - 9 * s, charY - 44 * s, 4 * s, 0, Math.PI * 2);
-      ctx.arc(charX + 9 * s, charY - 44 * s, 4 * s, 0, Math.PI * 2);
-      ctx.fill();
+      const items = scene.resolvedItems || detectItemsFromNarration(scene);
+      const count = items.length;
 
-      ctx.beginPath();
-      ctx.ellipse(charX, charY - 30 * s, 6 * s, (4 + Math.abs(Math.sin(t * 10)) * 4) * s, 0, 0, Math.PI * 2);
-      ctx.fill();
+      items.forEach((kind, idx) => {
+        const slotX = count === 1
+          ? w * 0.5
+          : w * (0.22 + (idx / (count - 1)) * 0.56);
 
-      if (scene.topLabel) {
-        ctx.font = `900 ${Math.round(38 * s)}px system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.lineWidth = 8;
-        ctx.strokeStyle = '#111827';
-        ctx.strokeText(scene.topLabel.toUpperCase(), w * 0.5, h * 0.14);
-        ctx.fillStyle = scene.accentColor || '#facc15';
-        ctx.fillText(scene.topLabel.toUpperCase(), w * 0.5, h * 0.14);
-      }
+        let dx = slotX;
+        let dy = h * 0.48;
 
-      if (scene.bottomTitle) {
-        ctx.font = `900 ${Math.round(34 * s)}px system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.lineWidth = 8;
-        ctx.strokeStyle = '#111827';
-        ctx.strokeText(scene.bottomTitle, w * 0.5, h * 0.78);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(scene.bottomTitle, w * 0.5, h * 0.78);
-      }
+        if (scene.motionStyle === 'march') {
+          dx = ((slotX + progress * w * 0.25) % (w * 0.85)) + w * 0.075;
+          dy = h * 0.52 + Math.abs(Math.sin(t * 7 + idx)) * -18 * s;
+        } else if (scene.motionStyle === 'float') {
+          dx = slotX + Math.sin(t * 2.5 + idx) * 18 * s;
+          dy = h * 0.42 + Math.cos(t * 3 + idx * 1.5) * 24 * s;
+        } else if (scene.motionStyle === 'burst') {
+          const drop = ((progress * 1.4 + idx * 0.22) % 1);
+          dx = slotX + Math.sin(t * 4 + idx) * 24 * s;
+          dy = h * 0.16 + drop * (h * 0.58);
+        } else {
+          dx = slotX + Math.sin(t * 2 + sceneIdx + idx) * 14 * s;
+          dy = h * 0.46 - Math.abs(Math.sin(t * 5 + idx * 1.3)) * 28 * s;
+        }
 
-      ctx.fillStyle = '#e5dcc5';
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(w * 0.52, h * 0.81, 64 * s, 42 * s, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.restore();
+        drawVisualObject(ctx, kind, dx, dy, s * (1 + Math.sin(progress * Math.PI) * 0.08), t + idx, scene.accentColor);
+      });
     }
 
     function runAnimation(shouldRecord) {
@@ -577,7 +677,7 @@
         const t = elapsed / 1000;
 
         if (elapsed >= totalMs) {
-          drawDoodleFrame(canvas, scenes[scenes.length - 1], 1, t, scenes.length - 1);
+          drawVisualScene(canvas, scenes[scenes.length - 1], 1, t, scenes.length - 1);
           if (recorder && recorder.state === 'recording') recorder.stop();
           rafId = null;
           return;
@@ -586,7 +686,7 @@
         const idx = Math.min(scenes.length - 1, Math.floor(elapsed / perSceneMs));
         const localStart = idx * perSceneMs;
         const p = Math.min(1, Math.max(0, (elapsed - localStart) / perSceneMs));
-        drawDoodleFrame(canvas, scenes[idx], p, t, idx);
+        drawVisualScene(canvas, scenes[idx], p, t, idx);
         rafId = requestAnimationFrame(step);
       }
 
