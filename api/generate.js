@@ -9,24 +9,36 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { idea = '', ratio = '9:16', visualStyle = 'Motion Graphic Vektor Modern' } = req.body || {};
+    const {
+      idea = '',
+      ratio = '9:16',
+      visualStyle = 'Motion Graphic Vektor Modern',
+      sceneDuration = 4,
+      sceneCount = 5
+    } = req.body || {};
+
     if (!idea.trim()) {
       return res.status(400).json({ error: 'Ide cerita wajib diisi.' });
     }
+
+    const safeDuration = Math.min(10, Math.max(2, Number(sceneDuration) || 4));
+    const safeCount = Math.min(8, Math.max(3, Number(sceneCount) || 5));
 
     const prompt = `Kamu adalah perancang animasi motion graphic berbasis HTML5 Canvas.
 Buat rencana animasi pendek yang menarik dan edukatif berdasarkan ide cerita berikut:
 Ide cerita: "${idea.trim()}"
 Rasio layar: ${ratio}
 Gaya visual: ${visualStyle}
+Jumlah adegan: ${safeCount}
+Durasi tiap adegan: ${safeDuration} detik
 
 Balas HANYA dengan JSON valid (tanpa markdown \`\`\`, tanpa teks pembuka/penutup) dengan struktur persis seperti ini:
 {
   "title": "Judul Singkat Animasi",
   "scenes": [
     {
-      "caption": "Kalimat narasi singkat maksimal 12 kata untuk tampil di layar",
-      "durationSec": 4,
+      "caption": "Kalimat narasi singkat maksimal 14 kata untuk tampil di layar",
+      "durationSec": ${safeDuration},
       "bgTop": "#0f172a",
       "bgBottom": "#1e293b",
       "accent": "#38bdf8",
@@ -39,9 +51,9 @@ Balas HANYA dengan JSON valid (tanpa markdown \`\`\`, tanpa teks pembuka/penutup
 }
 
 Aturan:
-- Buat 4 sampai 6 adegan (scenes) berurutan yang membentuk alur awal, konflik/klimaks, dan akhir.
+- Buat tepat ${safeCount} adegan (scenes) berurutan yang membentuk alur awal, konflik/klimaks, dan akhir.
+- Set "durationSec" ke ${safeDuration} untuk setiap adegan.
 - "mood" pilih salah satu dari: "calm", "tense", "dramatic", "aftermath".
-- "durationSec" antara 3 sampai 6 detik per adegan.
 - Gunakan bahasa Indonesia yang jelas dan mudah dibaca di layar.`;
 
     const modelName = 'gemini-3.5-flash-lite';
@@ -73,6 +85,11 @@ Aturan:
     if (!Array.isArray(parsed.scenes) || parsed.scenes.length === 0) {
       return res.status(500).json({ error: 'Struktur adegan tidak valid.' });
     }
+
+    parsed.scenes = parsed.scenes.map(s => ({
+      ...s,
+      durationSec: safeDuration
+    }));
 
     return res.status(200).json(parsed);
   } catch (err) {
