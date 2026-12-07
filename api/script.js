@@ -9,45 +9,45 @@ export default async function handler(req, res) {
       model = '',
       idea = '',
       ratio = '9:16',
-      sceneCount = 5
+      sceneCount = 6
     } = req.body || {};
 
     if (!idea.trim()) {
       return res.status(400).json({ error: 'Ide cerita wajib diisi.' });
     }
 
-    const safeCount = Math.min(8, Math.max(3, Number(sceneCount) || 5));
+    const safeCount = Math.min(10, Math.max(3, Number(sceneCount) || 6));
 
-    const systemPrompt = `Kamu adalah perancang animasi edukatif/komedi bergaya doodle kartun bergaris hitam tebal (seperti karakter di tengah dengan ekspresi mulut/mata, ikon di kiri/kanan/atas, dan kata kunci sorotan besar).
+    const systemPrompt = `Kamu adalah perancang animasi edukatif/komedi bergaya doodle kartun bergaris hitam tebal (seperti karakter di dalam bingkai lingkaran/kotak dengan ekspresi jelas, tangan bisa naik ke kepala/menunjuk/santai, teks judul pendek di atas dan teks sorotan pendek di bawah, tanpa subtitle panjang).
 Buat rencana ${safeCount} adegan berurutan berdasarkan ide cerita pengguna.
 Rasio layar: ${ratio}
 
 Balas HANYA dengan JSON valid (tanpa markdown \`\`\`, tanpa teks pembuka/penutup) dengan struktur persis:
 {
   "title": "Judul Singkat",
+  "fullNarration": "Gabungan narasi utuh yang mengalir dari adegan 1 sampai akhir untuk dibacakan satu suara narator",
   "scenes": [
     {
-      "narration": "Kalimat narasi singkat 1-2 kalimat untuk dibacakan suara",
-      "caption": "Teks ringkas di bagian bawah layar",
-      "highlightWord": "SATU_KATA_KUNCI",
-      "bgTop": "#4a2c18",
-      "bgBottom": "#24140a",
-      "cardColor": "#f3ecd8",
+      "narration": "Kalimat narasi singkat adegan ini",
+      "topLabel": "JUDUL ATAS",
+      "bottomTitle": "Teks sorotan bawah",
+      "bgTop": "#cbb898",
+      "bgBottom": "#e8dec8",
+      "ringColor": "#c5a776",
+      "panelColor": "#4a2e1b",
       "accentColor": "#facc15",
-      "mouth": "o",
-      "showTopOrb": true,
-      "showUfo": false,
-      "leftProp": "box",
-      "rightProp": "plant"
+      "pose": "panic",
+      "leftProp": "frame",
+      "rightProp": "none"
     }
   ]
 }
 
 Aturan nilai:
-- "mouth": pilih salah satu dari "o" (terkejut/berkata), "smile" (senyum), "flat" (datar), "open" (seru).
-- "leftProp" dan "rightProp": pilih salah satu dari "box", "plant", "crown", "rocket", "none".
-- "highlightWord": 1 sampai 2 kata singkat yang paling menonjol di adegan tersebut.
-- Gunakan bahasa Indonesia yang natural dan seru.`;
+- "pose": pilih salah satu dari "panic" (kedua tangan di kepala/kaget), "thinking" (tangan di dagu/mikir), "excited" (tangan terangkat ceria), "calm" (tangan di sisi badan).
+- "leftProp" dan "rightProp": pilih salah satu dari "frame", "plant", "crown", "rocket", "box", "none".
+- "topLabel" maksimal 2-3 kata singkat. "bottomTitle" maksimal 3-5 kata singkat.
+- Gunakan bahasa Indonesia yang natural dan menarik.`;
 
     const userPrompt = `Ide cerita: "${idea.trim()}"`;
     let rawText = '';
@@ -67,7 +67,7 @@ Aturan nilai:
         },
         body: JSON.stringify({
           model: selectedModel,
-          max_tokens: 2048,
+          max_tokens: 3000,
           system: systemPrompt,
           messages: [{ role: 'user', content: userPrompt }]
         })
@@ -132,6 +132,10 @@ Aturan nilai:
 
     if (!Array.isArray(parsed.scenes) || parsed.scenes.length === 0) {
       return res.status(500).json({ error: 'Struktur adegan tidak valid.' });
+    }
+
+    if (!parsed.fullNarration) {
+      parsed.fullNarration = parsed.scenes.map(s => s.narration).filter(Boolean).join(' ');
     }
 
     return res.status(200).json(parsed);
