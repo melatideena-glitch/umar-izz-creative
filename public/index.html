@@ -3,21 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Animasi Ide Cerita</title>
+  <title>Studio Animasi Doodle Multi-AI</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background: #090d16;
       color: #f8fafc;
       margin: 0;
-      padding: 28px 16px;
+      padding: 24px 16px;
       display: flex;
       justify-content: center;
     }
-    .wrap {
-      width: 100%;
-      max-width: 740px;
-    }
+    .wrap { width: 100%; max-width: 780px; }
     .panel {
       background: #111827;
       border: 1px solid #1f2937;
@@ -25,9 +22,9 @@
       padding: 24px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
-    h1 { margin: 0 0 18px 0; font-size: 22px; }
-    h2 { margin: 0 0 12px 0; font-size: 16px; color: #e2e8f0; }
-    label { display: block; font-size: 13px; color: #9ca3af; margin: 14px 0 6px; }
+    h1 { margin: 0 0 16px 0; font-size: 22px; }
+    h2 { margin: 0 0 10px 0; font-size: 16px; color: #e2e8f0; }
+    label { display: block; font-size: 13px; color: #9ca3af; margin: 12px 0 6px; }
     input, select, textarea {
       width: 100%;
       box-sizing: border-box;
@@ -35,107 +32,74 @@
       border: 1px solid #374151;
       color: #f9fafb;
       border-radius: 10px;
-      padding: 12px;
+      padding: 11px 12px;
       font-size: 14px;
     }
-    textarea { min-height: 80px; resize: vertical; }
+    textarea { min-height: 76px; resize: vertical; }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
-    @media (max-width: 560px) {
-      .row-2 { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .row-3, .row-2 { grid-template-columns: 1fr; }
     }
-    .hint {
-      margin-top: 8px;
-      font-size: 12px;
-      color: #93c5fd;
-    }
-    .btn-primary {
+    .btn-primary, .btn-amber, .btn-green {
       width: 100%;
-      margin-top: 18px;
-      padding: 14px;
+      margin-top: 14px;
+      padding: 13px;
       border: none;
       border-radius: 10px;
-      background: #2563eb;
-      color: #fff;
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
+      color: #fff;
     }
+    .btn-primary { background: #2563eb; }
     .btn-primary:hover { background: #1d4ed8; }
-    .btn-primary:disabled { background: #4b5563; cursor: not-allowed; }
-    .status { margin-top: 12px; font-size: 13px; color: #f87171; }
-    .stage-box {
-      margin-top: 22px;
+    .btn-amber { background: #d97706; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-green { background: #059669; }
+    .btn-green:hover { background: #047857; }
+    button:disabled { background: #4b5563 !important; cursor: not-allowed; }
+    .status { margin-top: 10px; font-size: 13px; color: #f87171; }
+    .section-box {
+      margin-top: 20px;
       padding-top: 18px;
       border-top: 1px solid #1f2937;
       display: none;
     }
-    .canvas-frame {
-      display: flex;
-      justify-content: center;
-      background: #030712;
-      border-radius: 12px;
-      padding: 12px;
-      border: 1px solid #1f2937;
-    }
-    canvas {
-      max-width: 100%;
-      height: auto;
-      border-radius: 8px;
-      background: #0f172a;
-    }
-    .controls-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 14px;
-    }
-    .btn-sec {
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      color: #fff;
-      background: #374151;
-    }
-    .btn-rec {
-      background: #059669;
-    }
-    .btn-rec:disabled { background: #4b5563; cursor: not-allowed; }
-    .download-link {
-      display: none;
-      margin-top: 10px;
-      text-align: center;
-      padding: 12px;
-      border-radius: 10px;
-      background: #10b981;
-      color: #fff;
-      font-weight: 600;
-      text-decoration: none;
-      font-size: 14px;
-    }
-    .script-panel {
-      margin-top: 20px;
+    .scene-card {
       background: #090d16;
       border: 1px solid #1f2937;
       border-radius: 12px;
-      padding: 16px;
+      padding: 12px;
+      margin-top: 10px;
     }
-    .script-header {
+    .scene-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
+      font-size: 12px;
+      color: #93c5fd;
+      margin-bottom: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
-    .btn-copy {
-      padding: 8px 12px;
+    .scene-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-mini {
+      padding: 7px 11px;
       border: 1px solid #374151;
       border-radius: 8px;
       background: #1e293b;
@@ -144,577 +108,507 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-copy:hover { background: #334155; }
-    .scene-item {
-      border-top: 1px solid #1e293b;
-      padding-top: 10px;
+    audio { height: 32px; max-width: 260px; }
+    .canvas-frame {
+      display: flex;
+      justify-content: center;
+      background: #030712;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #1f2937;
+      margin-top: 12px;
+    }
+    canvas { max-width: 100%; height: auto; border-radius: 8px; }
+    .download-link {
+      display: none;
       margin-top: 10px;
-    }
-    .scene-item:first-of-type {
-      border-top: none;
-      padding-top: 0;
-      margin-top: 0;
-    }
-    .scene-meta {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-bottom: 6px;
-    }
-    .scene-input {
-      min-height: 54px;
-      font-size: 13px;
-      padding: 9px 10px;
+      text-align: center;
+      padding: 12px;
+      border-radius: 10px;
+      background: #10b981;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="panel">
-      <h1>🎬 Studio Animasi Ide Cerita</h1>
+      <h1>🎨 Studio Animasi Doodle Multi-AI</h1>
 
       <label>Ide Cerita</label>
-      <textarea id="ideaInput" placeholder="Contoh: buatin bagaimana jika indonesia masih jadi negara kerajaan"></textarea>
+      <textarea id="ideaInput" placeholder="Contoh: kenapa alien tiba-tiba mampir ke bumi dan ketemu tanaman aneh"></textarea>
 
-      <div class="row-2">
+      <div class="row-3">
         <div>
-          <label>Rasio Layar</label>
-          <select id="ratioSelect">
-            <option value="9:16">9:16 (Reels / Shorts / TikTok)</option>
-            <option value="16:9">16:9 (Widescreen / YouTube)</option>
-            <option value="1:1">1:1 (Persegi / Feed)</option>
+          <label>AI Pembuat Naskah</label>
+          <select id="providerSelect" onchange="syncModelDefault()">
+            <option value="gemini">Gemini</option>
+            <option value="claude">Claude</option>
+            <option value="gpt">GPT (OpenAI)</option>
           </select>
         </div>
         <div>
-          <label>Gaya Visual</label>
-          <select id="styleSelect">
-            <option value="Motion Graphic Vektor Modern">Motion Graphic Vektor Modern</option>
-            <option value="Ilustrasi Datar Penuh Warna">Ilustrasi Datar Penuh Warna</option>
-            <option value="Gelap Dramatis Sinematik">Gelap Dramatis Sinematik</option>
-          </select>
+          <label>Nama Model (Opsional)</label>
+          <input type="text" id="modelInput" placeholder="gemini-3.5-flash-lite" />
+        </div>
+        <div>
+          <label>Rasio &amp; Jumlah Adegan</label>
+          <div class="row-2" style="gap:6px;">
+            <select id="ratioSelect">
+              <option value="9:16">9:16</option>
+              <option value="16:9">16:9</option>
+              <option value="1:1">1:1</option>
+            </select>
+            <select id="sceneCountSelect">
+              <option value="3">3 adegan</option>
+              <option value="4">4 adegan</option>
+              <option value="5" selected>5 adegan</option>
+              <option value="6">6 adegan</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <div class="row-2">
-        <div>
-          <label>Durasi per Adegan</label>
-          <select id="durationSelect" onchange="updateTotalEstimate()">
-            <option value="3">3 detik / adegan</option>
-            <option value="4" selected>4 detik / adegan</option>
-            <option value="5">5 detik / adegan</option>
-            <option value="6">6 detik / adegan</option>
-            <option value="8">8 detik / adegan</option>
-          </select>
-        </div>
-        <div>
-          <label>Jumlah Adegan</label>
-          <select id="sceneCountSelect" onchange="updateTotalEstimate()">
-            <option value="3">3 adegan</option>
-            <option value="4">4 adegan</option>
-            <option value="5" selected>5 adegan</option>
-            <option value="6">6 adegan</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div>
-          <label>Suara Narator</label>
-          <select id="narratorVoiceSelect">
-            <option value="none">Tanpa suara narator</option>
-          </select>
-        </div>
-        <div>
-          <label>Kecepatan &amp; Nada Narator</label>
-          <select id="narratorToneSelect">
-            <option value="normal">Normal &amp; Jelas</option>
-            <option value="energetic">Ceria &amp; Lebih Cepat</option>
-            <option value="dramatic">Tenang &amp; Dramatis</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="hint" id="totalEstimate">Estimasi total durasi: 20 detik</div>
-
-      <button class="btn-primary" id="generateBtn" onclick="createAnimation()">Buat Video Animasi</button>
+      <button class="btn-primary" id="scriptBtn" onclick="generateScript()">1. Buat Naskah &amp; Adegan</button>
       <div class="status" id="statusMsg"></div>
 
-      <div class="stage-box" id="stageBox">
-        <div class="canvas-frame">
-          <canvas id="animCanvas" width="540" height="960"></canvas>
-        </div>
-        <div class="controls-row">
-          <button class="btn-sec" id="replayBtn" onclick="playAnimation(false)">▶️ Putar Ulang</button>
-          <button class="btn-sec btn-rec" id="recordBtn" onclick="playAnimation(true)">🎥 Rekam &amp; Siapkan Video</button>
-        </div>
-        <a id="downloadVideoLink" class="download-link" download="animasi-cerita.webm">⬇️ Download Hasil Video (.WEBM)</a>
-
-        <div class="script-panel">
-          <div class="script-header">
-            <h2 id="scriptTitle">📝 Naskah Adegan</h2>
-            <button class="btn-copy" onclick="copyAllScript()">📋 Salin Semua Naskah</button>
+      <div class="section-box" id="voiceSection">
+        <h2>2. Generate Suara Dulu (Durasi Animasi Otomatis Mengikuti Suara)</h2>
+        <div class="row-2">
+          <div>
+            <label>Karakter Suara TTS</label>
+            <select id="voiceNameSelect">
+              <option value="Kore">Kore</option>
+              <option value="Aoede">Aoede</option>
+              <option value="Puck">Puck</option>
+              <option value="Charon">Charon</option>
+              <option value="Fenrir">Fenrir</option>
+              <option value="Leda">Leda</option>
+              <option value="Zephyr">Zephyr</option>
+              <option value="Enceladus">Enceladus</option>
+            </select>
           </div>
-          <div id="sceneList"></div>
+          <div>
+            <label>Gaya Suara</label>
+            <input type="text" id="voiceStyleInput" value="ceria, jelas, dan ekspresif" />
+          </div>
+        </div>
+
+        <button class="btn-amber" id="allVoiceBtn" onclick="generateAllVoices()">Generate Semua Suara Adegan</button>
+        <div id="scenesContainer"></div>
+      </div>
+
+      <div class="section-box" id="animSection">
+        <h2>3. Putar &amp; Rekam Animasi Doodle</h2>
+        <div class="row-2">
+          <button class="btn-green" id="playAnimBtn" onclick="runAnimation(false)">▶️ Putar Animasi + Suara</button>
+          <button class="btn-primary" id="recAnimBtn" onclick="runAnimation(true)">🎥 Rekam Video (.WEBM)</button>
+        </div>
+        <a id="downloadLink" class="download-link" download="animasi-doodle.webm">⬇️ Download Hasil Video (.WEBM)</a>
+
+        <div class="canvas-frame">
+          <canvas id="doodleCanvas" width="540" height="960"></canvas>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    let animationData = null;
+    let projectData = null;
     let rafId = null;
-    let startTime = 0;
-    let availableVoices = [];
 
-    const stars = Array.from({ length: 42 }, (_, i) => ({
-      x: ((i * 97) % 1000) / 1000,
-      y: ((i * 53) % 600) / 1000,
-      r: (i % 3) + 1.2
-    }));
-
-    function loadBrowserVoices() {
-      if (!('speechSynthesis' in window)) return;
-      const select = document.getElementById('narratorVoiceSelect');
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return;
-
-      availableVoices = voices;
-      const previousVal = select.value;
-      select.innerHTML = '<option value="none">Tanpa suara narator</option>';
-
-      const sorted = [...voices].sort((a, b) => {
-        const aId = a.lang?.toLowerCase().startsWith('id') ? -1 : 0;
-        const bId = b.lang?.toLowerCase().startsWith('id') ? -1 : 0;
-        return aId - bId;
-      });
-
-      sorted.forEach((v, idx) => {
-        const opt = document.createElement('option');
-        opt.value = String(voices.indexOf(v));
-        const tag = v.lang?.toLowerCase().startsWith('id') ? ' [ID]' : ` [${v.lang}]`;
-        opt.textContent = `${v.name}${tag} #${idx + 1}`;
-        select.appendChild(opt);
-      });
-
-      const firstIndo = sorted.find(v => v.lang?.toLowerCase().startsWith('id'));
-      if (firstIndo && previousVal === 'none') {
-        select.value = String(voices.indexOf(firstIndo));
-      } else if (previousVal) {
-        select.value = previousVal;
-      }
+    function syncModelDefault() {
+      const prov = document.getElementById('providerSelect').value;
+      const inp = document.getElementById('modelInput');
+      if (prov === 'claude') inp.placeholder = 'claude-sonnet-4-5';
+      else if (prov === 'gpt') inp.placeholder = 'gpt-4o-mini';
+      else inp.placeholder = 'gemini-3.5-flash-lite';
     }
 
-    if ('speechSynthesis' in window) {
-      loadBrowserVoices();
-      window.speechSynthesis.onvoiceschanged = loadBrowserVoices;
+    function pcmToWavBlob(pcmBase64, sampleRate = 24000) {
+      const bin = atob(pcmBase64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+      const header = new ArrayBuffer(44);
+      const view = new DataView(header);
+      const writeStr = (off, s) => {
+        for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + bytes.length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, bytes.length, true);
+      return new Blob([header, bytes], { type: 'audio/wav' });
     }
 
-    function speakSceneCaption(text) {
-      if (!('speechSynthesis' in window) || !text) return;
-      const voiceSelectVal = document.getElementById('narratorVoiceSelect').value;
-      if (voiceSelectVal === 'none') return;
+    async function generateSceneVoice(idx) {
+      const scene = projectData.scenes[idx];
+      const voiceName = document.getElementById('voiceNameSelect').value;
+      const style = document.getElementById('voiceStyleInput').value.trim();
+      const status = document.getElementById('statusMsg');
+      status.textContent = '';
 
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const voiceIdx = Number(voiceSelectVal);
-      if (availableVoices[voiceIdx]) {
-        utter.voice = availableVoices[voiceIdx];
-        utter.lang = availableVoices[voiceIdx].lang || 'id-ID';
-      } else {
-        utter.lang = 'id-ID';
-      }
+      const btn = document.getElementById(`vbtn-${idx}`);
+      btn.disabled = true;
+      btn.textContent = 'Membuat suara...';
 
-      const tone = document.getElementById('narratorToneSelect').value;
-      if (tone === 'energetic') {
-        utter.rate = 1.15;
-        utter.pitch = 1.15;
-      } else if (tone === 'dramatic') {
-        utter.rate = 0.9;
-        utter.pitch = 0.9;
-      } else {
-        utter.rate = 1.0;
-        utter.pitch = 1.0;
-      }
+      try {
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: scene.narration, voiceName, style })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal membuat suara');
 
-      window.speechSynthesis.speak(utter);
-    }
-
-    function updateTotalEstimate() {
-      const dur = Number(document.getElementById('durationSelect').value) || 4;
-      const cnt = Number(document.getElementById('sceneCountSelect').value) || 5;
-      document.getElementById('totalEstimate').textContent =
-        `Estimasi total durasi: ${dur * cnt} detik (${cnt} adegan × ${dur} detik)`;
-    }
-
-    function renderScriptEditor() {
-      const container = document.getElementById('sceneList');
-      const titleEl = document.getElementById('scriptTitle');
-      if (!animationData?.scenes?.length) return;
-
-      titleEl.textContent = animationData.title
-        ? `📝 Naskah: ${animationData.title}`
-        : '📝 Naskah Adegan';
-
-      container.innerHTML = '';
-      animationData.scenes.forEach((scene, idx) => {
-        const item = document.createElement('div');
-        item.className = 'scene-item';
-
-        const meta = document.createElement('div');
-        meta.className = 'scene-meta';
-        meta.textContent = `Adegan ${idx + 1} (${scene.durationSec || 4} detik)`;
-
-        const input = document.createElement('textarea');
-        input.className = 'scene-input';
-        input.value = scene.caption || '';
-        input.oninput = () => {
-          animationData.scenes[idx].caption = input.value;
-        };
-
-        item.appendChild(meta);
-        item.appendChild(input);
-        container.appendChild(item);
-      });
-    }
-
-    function copyAllScript() {
-      if (!animationData?.scenes?.length) return;
-      const text = animationData.scenes
-        .map((s, idx) => `Adegan ${idx + 1}: ${s.caption || ''}`)
-        .join('\n');
-      navigator.clipboard?.writeText(text);
-    }
-
-    function applyCanvasRatio(ratio) {
-      const canvas = document.getElementById('animCanvas');
-      if (ratio === '16:9') {
-        canvas.width = 960;
-        canvas.height = 540;
-      } else if (ratio === '1:1') {
-        canvas.width = 720;
-        canvas.height = 720;
-      } else {
-        canvas.width = 540;
-        canvas.height = 960;
-      }
-    }
-
-    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-      const words = text.split(' ');
-      let line = '';
-      const lines = [];
-      for (let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + ' ';
-        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
-          lines.push(line.trim());
-          line = words[n] + ' ';
+        let blob;
+        if ((data.mimeType || '').includes('pcm') || (data.mimeType || '').includes('L16')) {
+          blob = pcmToWavBlob(data.base64Data, 24000);
         } else {
-          line = testLine;
+          const bin = atob(data.base64Data);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          blob = new Blob([arr], { type: data.mimeType || 'audio/wav' });
         }
+
+        const url = URL.createObjectURL(blob);
+        scene.audioUrl = url;
+
+        const audioEl = document.getElementById(`audio-${idx}`);
+        audioEl.src = url;
+        audioEl.onloadedmetadata = () => {
+          const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 4;
+          scene.durationSec = dur;
+          document.getElementById(`dur-${idx}`).textContent = `Durasi suara: ${dur.toFixed(1)} dtk`;
+        };
+      } catch (err) {
+        status.textContent = 'Error suara adegan ' + (idx + 1) + ': ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Buat Suara';
       }
-      lines.push(line.trim());
-      lines.forEach((l, idx) => {
-        ctx.fillText(l, x, y + idx * lineHeight);
+    }
+
+    async function generateAllVoices() {
+      if (!projectData?.scenes?.length) return;
+      const btn = document.getElementById('allVoiceBtn');
+      btn.disabled = true;
+      btn.textContent = 'Membuat semua suara...';
+      for (let i = 0; i < projectData.scenes.length; i++) {
+        await generateSceneVoice(i);
+      }
+      btn.disabled = false;
+      btn.textContent = 'Generate Semua Suara Adegan';
+    }
+
+    function renderSceneCards() {
+      const box = document.getElementById('scenesContainer');
+      box.innerHTML = '';
+
+      projectData.scenes.forEach((sc, idx) => {
+        if (!sc.durationSec) sc.durationSec = 4;
+
+        const card = document.createElement('div');
+        card.className = 'scene-card';
+
+        const top = document.createElement('div');
+        top.className = 'scene-top';
+        top.innerHTML = `<span>Adegan ${idx + 1} • Kata sorot: <b>${sc.highlightWord || '-'}</b></span><span id="dur-${idx}">Durasi: ${sc.durationSec.toFixed(1)} dtk</span>`;
+
+        const ta = document.createElement('textarea');
+        ta.value = sc.narration || '';
+        ta.oninput = () => { sc.narration = ta.value; };
+
+        const actions = document.createElement('div');
+        actions.className = 'scene-actions';
+
+        const vbtn = document.createElement('button');
+        vbtn.id = `vbtn-${idx}`;
+        vbtn.className = 'btn-mini';
+        vbtn.textContent = 'Buat Suara';
+        vbtn.onclick = () => generateSceneVoice(idx);
+
+        const audioEl = document.createElement('audio');
+        audioEl.id = `audio-${idx}`;
+        audioEl.controls = true;
+
+        actions.appendChild(vbtn);
+        actions.appendChild(audioEl);
+        card.appendChild(top);
+        card.appendChild(ta);
+        card.appendChild(actions);
+        box.appendChild(card);
       });
     }
 
-    function drawCrown(ctx, cx, cy, scale, accent, gold) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(scale, scale);
+    async function generateScript() {
+      const idea = document.getElementById('ideaInput').value.trim();
+      const provider = document.getElementById('providerSelect').value;
+      const model = document.getElementById('modelInput').value.trim();
+      const ratio = document.getElementById('ratioSelect').value;
+      const sceneCount = Number(document.getElementById('sceneCountSelect').value) || 5;
+      const status = document.getElementById('statusMsg');
+      const btn = document.getElementById('scriptBtn');
 
-      ctx.fillStyle = gold;
-      ctx.beginPath();
-      ctx.moveTo(-54, 24);
-      ctx.lineTo(-64, -24);
-      ctx.lineTo(-26, 4);
-      ctx.lineTo(0, -36);
-      ctx.lineTo(26, 4);
-      ctx.lineTo(64, -24);
-      ctx.lineTo(54, 24);
-      ctx.closePath();
-      ctx.fill();
+      status.textContent = '';
+      if (!idea) {
+        status.textContent = 'Isi dulu ide ceritanya ya.';
+        return;
+      }
 
-      ctx.fillStyle = accent;
-      ctx.beginPath();
-      ctx.arc(0, -8, 7, 0, Math.PI * 2);
-      ctx.arc(-32, 6, 5, 0, Math.PI * 2);
-      ctx.arc(32, 6, 5, 0, Math.PI * 2);
-      ctx.fill();
+      const canvas = document.getElementById('doodleCanvas');
+      if (ratio === '16:9') { canvas.width = 960; canvas.height = 540; }
+      else if (ratio === '1:1') { canvas.width = 720; canvas.height = 720; }
+      else { canvas.width = 540; canvas.height = 960; }
 
-      ctx.restore();
+      btn.disabled = true;
+      btn.textContent = 'Menyusun naskah...';
+      document.getElementById('voiceSection').style.display = 'none';
+      document.getElementById('animSection').style.display = 'none';
+
+      try {
+        const res = await fetch('/api/script', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, model, idea, ratio, sceneCount })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal membuat naskah');
+
+        projectData = data;
+        renderSceneCards();
+        document.getElementById('voiceSection').style.display = 'block';
+        document.getElementById('animSection').style.display = 'block';
+        drawDoodleFrame(canvas, projectData.scenes[0], 0, 0);
+      } catch (err) {
+        status.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '1. Buat Naskah & Adegan';
+      }
     }
 
-    function drawCityTowers(ctx, w, groundY, progress, accent) {
-      const towers = [0.14, 0.26, 0.68, 0.82];
-      towers.forEach((pos, idx) => {
-        const bx = w * pos;
-        const bw = Math.max(36, w * 0.08);
-        const bh = hFactor(w, idx) * (0.75 + 0.25 * Math.sin(progress * Math.PI));
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.fillRect(bx - bw / 2, groundY - bh, bw, bh);
-
-        ctx.fillStyle = accent + '88';
-        ctx.fillRect(bx - bw / 4, groundY - bh + 12, bw / 2, 6);
-      });
-    }
-
-    function hFactor(w, idx) {
-      const base = w * 0.22;
-      return base + ((idx % 2) * 35);
-    }
-
-    function drawDinosaur(ctx, x, y, scale, t) {
+    function drawProp(ctx, type, x, y, s, accent) {
       ctx.save();
       ctx.translate(x, y);
-      ctx.scale(scale, scale);
-      const bob = Math.sin(t * 7) * 4;
-      ctx.translate(0, bob);
+      ctx.scale(s, s);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 4;
 
-      ctx.fillStyle = '#090d16';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 38, 22, -0.15, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(-32, -4);
-      ctx.quadraticCurveTo(-75, -18, -95, 6);
-      ctx.quadraticCurveTo(-65, 8, -32, 10);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(24, -10);
-      ctx.quadraticCurveTo(38, -42, 46, -54);
-      ctx.lineTo(66, -50);
-      ctx.lineTo(62, -36);
-      ctx.lineTo(44, -34);
-      ctx.lineTo(36, 6);
-      ctx.closePath();
-      ctx.fill();
-
-      const legSwing = Math.sin(t * 8) * 8;
-      ctx.fillRect(-16 + legSwing, 16, 10, 24);
-      ctx.fillRect(10 - legSwing, 16, 10, 24);
-
+      if (type === 'plant') {
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-18, 0, 36, 30);
+        ctx.strokeRect(-18, 0, 36, 30);
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.ellipse(-10, -14, 14, 9, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(10, -14, 14, 9, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (type === 'crown') {
+        ctx.fillStyle = accent || '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-24, 14);
+        ctx.lineTo(-28, -14);
+        ctx.lineTo(-10, 2);
+        ctx.lineTo(0, -20);
+        ctx.lineTo(10, 2);
+        ctx.lineTo(28, -14);
+        ctx.lineTo(24, 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (type === 'rocket') {
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.ellipse(0, -6, 14, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(-8, 18);
+        ctx.lineTo(0, 32);
+        ctx.lineTo(8, 18);
+        ctx.closePath();
+        ctx.fill();
+      } else if (type === 'box') {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-18, -18, 36, 44);
+        ctx.strokeRect(-18, -18, 36, 44);
+      }
       ctx.restore();
     }
 
-    function drawScene(ctx, canvas, scene, localProgress, globalTime) {
+    function drawDoodleFrame(canvas, scene, progress, t) {
+      const ctx = canvas.getContext('2d');
       const w = canvas.width;
       const h = canvas.height;
+      const s = Math.max(0.75, Math.min(w, h) / 560);
 
       const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, scene.bgTop || '#064e3b');
-      grad.addColorStop(1, scene.bgBottom || '#020617');
+      grad.addColorStop(0, scene.bgTop || '#4a2c18');
+      grad.addColorStop(1, scene.bgBottom || '#24140a');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      stars.forEach((s, i) => {
-        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(globalTime * 2 + i));
-        ctx.fillStyle = `rgba(255,255,255,${twinkle})`;
+      if (scene.showTopOrb) {
+        ctx.fillStyle = scene.accentColor || '#eab308';
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(s.x * w, s.y * h * 0.65, s.r, 0, Math.PI * 2);
+        ctx.arc(w * 0.5, 16, 36 * s, 0, Math.PI * 2);
         ctx.fill();
-      });
-
-      const accent = scene.accent || '#34d399';
-      const secondary = scene.secondaryAccent || '#fbbf24';
-      const centerY = h * 0.41;
-      const radius = Math.min(w, h) * (0.21 + 0.025 * Math.sin(localProgress * Math.PI));
-
-      ctx.fillStyle = accent + '28';
-      ctx.beginPath();
-      ctx.arc(w * 0.5, centerY, radius * 1.25, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = accent + '66';
-      ctx.beginPath();
-      ctx.arc(w * 0.5, centerY, radius, 0, Math.PI * 2);
-      ctx.fill();
-
-      const theme = scene.visualTheme || 'kingdom';
-      const scale = Math.max(0.75, Math.min(w, h) / 560);
-      if (theme === 'kingdom') {
-        drawCrown(ctx, w * 0.5, centerY + Math.sin(globalTime * 3) * 6, scale, accent, secondary);
-      } else if (theme === 'futuristic') {
-        drawCityTowers(ctx, w, h * 0.72, localProgress, accent);
-        drawCrown(ctx, w * 0.5, centerY, scale * 0.75, secondary, accent);
-      } else {
-        ctx.fillStyle = secondary + 'cc';
-        ctx.beginPath();
-        ctx.arc(w * 0.5, centerY, radius * 0.55, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      if (scene.showMeteor) {
-        const mx = w * (0.85 - localProgress * 0.65);
-        const my = h * (0.12 + localProgress * 0.38);
-        ctx.save();
-        ctx.strokeStyle = '#fb923c';
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(mx + 65, my - 65);
-        ctx.lineTo(mx, my);
         ctx.stroke();
-
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath();
-        ctx.arc(mx, my, 20, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
       }
 
-      const groundY = h * 0.72;
-      ctx.fillStyle = '#020617';
+      if (scene.showUfo) {
+        const ux = w * (0.2 + progress * 0.15);
+        const uy = h * 0.14 + Math.sin(t * 4) * 8;
+        ctx.fillStyle = '#6ee7b7';
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(ux, uy, 36 * s, 12 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(ux, uy - 6 * s, 12 * s, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      const cardY = h * 0.60;
+      ctx.fillStyle = scene.cardColor || '#f3ecd8';
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(0, groundY);
-      ctx.quadraticCurveTo(w * 0.25, groundY - h * 0.06, w * 0.5, groundY);
-      ctx.quadraticCurveTo(w * 0.78, groundY + h * 0.04, w, groundY - h * 0.03);
-      ctx.lineTo(w, h);
-      ctx.lineTo(0, h);
-      ctx.closePath();
+      ctx.roundRect(-10, cardY, w + 20, h - cardY + 20, 28);
       ctx.fill();
+      ctx.stroke();
 
-      if (scene.showVolcano) {
-        ctx.fillStyle = '#111827';
+      const charX = w * 0.5;
+      const charY = cardY - 35 * s + Math.sin(t * 6) * 4;
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(charX - 10 * s, charY + 26 * s, 20 * s, 32 * s);
+
+      ctx.fillStyle = '#5c3a21';
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 4;
+      ctx.fillRect(charX - 24 * s, charY - 12 * s, 48 * s, 54 * s);
+      ctx.strokeRect(charX - 24 * s, charY - 12 * s, 48 * s, 54 * s);
+
+      ctx.fillStyle = '#d99b66';
+      ctx.beginPath();
+      ctx.roundRect(charX - 28 * s, charY - 76 * s, 56 * s, 64 * s, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(charX - 12 * s, charY - 52 * s, 24 * s, 4);
+      if (scene.mouth === 'smile') {
         ctx.beginPath();
-        ctx.moveTo(w * 0.58, groundY);
-        ctx.lineTo(w * 0.74, groundY - h * 0.18);
-        ctx.lineTo(w * 0.82, groundY - h * 0.18);
-        ctx.lineTo(w * 0.96, groundY);
-        ctx.closePath();
+        ctx.arc(charX, charY - 34 * s, 10 * s, 0, Math.PI);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(charX, charY - 32 * s, (6 + Math.abs(Math.sin(t * 10)) * 4) * s, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      if (scene.showDinosaurSilhouette) {
-        const dinoX = w * (0.2 + localProgress * 0.35);
-        drawDinosaur(ctx, dinoX, groundY - 24 * scale, scale, globalTime);
+      drawProp(ctx, scene.leftProp || 'box', w * 0.16, cardY + 110 * s, s, scene.accentColor);
+      drawProp(ctx, scene.rightProp || 'plant', w * 0.84, cardY + 110 * s, s, scene.accentColor);
+
+      if (scene.highlightWord) {
+        ctx.font = `900 ${Math.round(40 * s)}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#111827';
+        ctx.strokeText(scene.highlightWord, w * 0.5, cardY + 62 * s);
+        ctx.fillStyle = scene.accentColor || '#facc15';
+        ctx.fillText(scene.highlightWord, w * 0.5, cardY + 62 * s);
       }
 
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
-      const boxH = Math.max(110, h * 0.16);
-      ctx.fillRect(24, h - boxH - 24, w - 48, boxH);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `600 ${Math.max(18, Math.round(w * 0.036))}px system-ui, sans-serif`;
+      ctx.fillStyle = '#111827';
+      ctx.font = `700 ${Math.round(18 * s)}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
-      wrapText(ctx, scene.caption || '', w / 2, h - boxH + 14, w - 84, Math.max(24, Math.round(w * 0.044)));
+      ctx.fillText((scene.caption || '').slice(0, 56), w * 0.5, h - 36 * s);
     }
 
-    function playAnimation(shouldRecord) {
-      if (!animationData || !animationData.scenes?.length) return;
+    function runAnimation(shouldRecord) {
+      if (!projectData?.scenes?.length) return;
       if (rafId) cancelAnimationFrame(rafId);
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
-      const canvas = document.getElementById('animCanvas');
-      const ctx = canvas.getContext('2d');
-      const scenes = animationData.scenes;
-      const durations = scenes.map(s => (Number(s.durationSec) || 4) * 1000);
-      const totalDuration = durations.reduce((a, b) => a + b, 0);
+      const canvas = document.getElementById('doodleCanvas');
+      const scenes = projectData.scenes;
+      const durations = scenes.map(sc => (Number(sc.durationSec) || 4) * 1000);
+      const totalMs = durations.reduce((a, b) => a + b, 0);
 
       let recorder = null;
       const chunks = [];
-      const recBtn = document.getElementById('recordBtn');
-      const dlLink = document.getElementById('downloadVideoLink');
-      dlLink.style.display = 'none';
+      const dl = document.getElementById('downloadLink');
+      dl.style.display = 'none';
 
       if (shouldRecord && canvas.captureStream && window.MediaRecorder) {
         const stream = canvas.captureStream(30);
         recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-        recorder.ondataavailable = e => {
-          if (e.data && e.data.size > 0) chunks.push(e.data);
-        };
+        recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
         recorder.onstop = () => {
           const blob = new Blob(chunks, { type: 'video/webm' });
-          const url = URL.createObjectURL(blob);
-          dlLink.href = url;
-          dlLink.style.display = 'block';
-          recBtn.disabled = false;
-          recBtn.textContent = '🎥 Rekam & Siapkan Video';
+          dl.href = URL.createObjectURL(blob);
+          dl.style.display = 'block';
         };
         recorder.start();
-        recBtn.disabled = true;
-        recBtn.textContent = '⏺️ Sedang merekam...';
       }
 
-      let lastSpokenIdx = -1;
-      startTime = performance.now();
+      const start = performance.now();
+      let lastIdx = -1;
 
-      function tick(now) {
-        const elapsed = now - startTime;
-        const globalTime = elapsed / 1000;
+      function step(now) {
+        const elapsed = now - start;
+        const t = elapsed / 1000;
 
-        if (elapsed >= totalDuration) {
-          const lastScene = scenes[scenes.length - 1];
-          drawScene(ctx, canvas, lastScene, 1, globalTime);
+        if (elapsed >= totalMs) {
+          drawDoodleFrame(canvas, scenes[scenes.length - 1], 1, t);
           if (recorder && recorder.state === 'recording') recorder.stop();
           rafId = null;
           return;
         }
 
         let acc = 0;
-        let activeIdx = 0;
+        let idx = 0;
         for (let i = 0; i < durations.length; i++) {
-          if (elapsed < acc + durations[i]) {
-            activeIdx = i;
-            break;
-          }
+          if (elapsed < acc + durations[i]) { idx = i; break; }
           acc += durations[i];
         }
 
-        if (activeIdx !== lastSpokenIdx) {
-          lastSpokenIdx = activeIdx;
-          speakSceneCaption(scenes[activeIdx].caption || '');
+        if (idx !== lastIdx) {
+          lastIdx = idx;
+          document.querySelectorAll('audio').forEach(a => { a.pause(); a.currentTime = 0; });
+          const aud = document.getElementById(`audio-${idx}`);
+          if (aud && aud.src) aud.play().catch(() => {});
         }
 
-        const localProgress = Math.min(1, Math.max(0, (elapsed - acc) / durations[activeIdx]));
-        drawScene(ctx, canvas, scenes[activeIdx], localProgress, globalTime);
-        rafId = requestAnimationFrame(tick);
+        const p = Math.min(1, Math.max(0, (elapsed - acc) / durations[idx]));
+        drawDoodleFrame(canvas, scenes[idx], p, t);
+        rafId = requestAnimationFrame(step);
       }
 
-      rafId = requestAnimationFrame(tick);
-    }
-
-    async function createAnimation() {
-      const idea = document.getElementById('ideaInput').value.trim();
-      const ratio = document.getElementById('ratioSelect').value;
-      const visualStyle = document.getElementById('styleSelect').value;
-      const sceneDuration = Number(document.getElementById('durationSelect').value) || 4;
-      const sceneCount = Number(document.getElementById('sceneCountSelect').value) || 5;
-      const btn = document.getElementById('generateBtn');
-      const status = document.getElementById('statusMsg');
-      const stageBox = document.getElementById('stageBox');
-
-      status.textContent = '';
-      if (!idea) {
-        status.textContent = 'Tulis dulu ide ceritanya ya.';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Sedang menyusun adegan & naskah...';
-      stageBox.style.display = 'none';
-      applyCanvasRatio(ratio);
-
-      try {
-        const res = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idea, ratio, visualStyle, sceneDuration, sceneCount })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal membuat animasi');
-
-        animationData = data;
-        renderScriptEditor();
-        stageBox.style.display = 'block';
-        playAnimation(false);
-      } catch (err) {
-        status.textContent = 'Error: ' + err.message;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Buat Video Animasi';
-      }
+      rafId = requestAnimationFrame(step);
     }
   </script>
 </body>
