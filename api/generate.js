@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     const safeCount = Math.min(8, Math.max(3, Number(sceneCount) || 5));
 
     const prompt = `Kamu adalah perancang animasi motion graphic berbasis HTML5 Canvas.
-Buat rencana animasi pendek yang menarik dan edukatif berdasarkan ide cerita berikut:
+Buat rencana animasi pendek yang menarik dan kaya visual berdasarkan ide cerita berikut:
 Ide cerita: "${idea.trim()}"
 Rasio layar: ${ratio}
 Gaya visual: ${visualStyle}
@@ -39,22 +39,24 @@ Balas HANYA dengan JSON valid (tanpa markdown \`\`\`, tanpa teks pembuka/penutup
     {
       "caption": "Kalimat narasi singkat maksimal 14 kata untuk tampil di layar",
       "durationSec": ${safeDuration},
-      "bgTop": "#0f172a",
-      "bgBottom": "#1e293b",
-      "accent": "#38bdf8",
-      "mood": "calm",
+      "bgTop": "#064e3b",
+      "bgBottom": "#020617",
+      "accent": "#34d399",
+      "secondaryAccent": "#fbbf24",
+      "visualTheme": "kingdom",
       "showMeteor": false,
       "showVolcano": false,
-      "showDinosaurSilhouette": true
+      "showDinosaurSilhouette": false
     }
   ]
 }
 
 Aturan:
-- Buat tepat ${safeCount} adegan (scenes) berurutan yang membentuk alur awal, konflik/klimaks, dan akhir.
+- Buat tepat ${safeCount} adegan (scenes) berurutan yang membentuk alur awal, perkembangan, konflik/klimaks, dan penutup.
 - Set "durationSec" ke ${safeDuration} untuk setiap adegan.
-- "mood" pilih salah satu dari: "calm", "tense", "dramatic", "aftermath".
-- Gunakan bahasa Indonesia yang jelas dan mudah dibaca di layar.`;
+- "visualTheme" pilih salah satu dari: "kingdom" (nuansa kerajaan/istana/mahkota/nusantara), "futuristic" (gedung/menara/cahaya modern), "nature" (matahari/bukit/alam), atau "catastrophe" (langit memanas/dampak besar).
+- Gunakan warna hex yang kontras agar teks putih di bawah tetap mudah dibaca.
+- Gunakan bahasa Indonesia yang jelas dan hidup.`;
 
     const modelName = 'gemini-3.5-flash-lite';
     const response = await fetch(
