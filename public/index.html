@@ -130,7 +130,10 @@
         </div>
         <div>
           <label>Pilihan Model</label>
-          <select id="modelSelect"></select>
+          <select id="modelSelect">
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+          </select>
         </div>
         <div>
           <label>Rasio &amp; Jumlah Adegan</label>
@@ -228,13 +231,14 @@
     function populateModelOptions() {
       const prov = document.getElementById('providerSelect').value;
       const sel = document.getElementById('modelSelect');
+      const list = MODEL_PRESETS[prov] || MODEL_PRESETS.gemini;
       sel.innerHTML = '';
-      (MODEL_PRESETS[prov] || []).forEach(m => {
+      for (let i = 0; i < list.length; i++) {
         const opt = document.createElement('option');
-        opt.value = m.value;
-        opt.textContent = m.label;
+        opt.value = list[i].value;
+        opt.textContent = list[i].label;
         sel.appendChild(opt);
-      });
+      }
     }
     populateModelOptions();
 
@@ -242,7 +246,8 @@
     let totalAudioDurationSec = 24;
     let rafId = null;
 
-    function pcmToWavBlob(pcmBase64, sampleRate = 24000) {
+    function pcmToWavBlob(pcmBase64, sampleRate) {
+      const rate = sampleRate || 24000;
       const bin = atob(pcmBase64);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -259,8 +264,8 @@
       view.setUint32(16, 16, true);
       view.setUint16(20, 1, true);
       view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
+      view.setUint32(24, rate, true);
+      view.setUint32(28, rate * 2, true);
       view.setUint16(32, 2, true);
       view.setUint16(34, 16, true);
       writeStr(36, 'data');
@@ -288,7 +293,7 @@
         const res = await fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, voiceName, style })
+          body: JSON.stringify({ text: text, voiceName: voiceName, style: style })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal membuat suara');
@@ -309,9 +314,9 @@
         audioEl.onloadedmetadata = () => {
           const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 24;
           totalAudioDurationSec = dur;
-          const count = projectData?.scenes?.length || 1;
+          const count = projectData && projectData.scenes ? projectData.scenes.length : 1;
           document.getElementById('durInfoText').textContent =
-            `Durasi suara total: ${dur.toFixed(1)} detik • Rata-rata ${(dur / count).toFixed(1)} detik per adegan`;
+            'Durasi suara total: ' + dur.toFixed(1) + ' detik • Rata-rata ' + (dur / count).toFixed(1) + ' detik per adegan';
         };
       } catch (err) {
         status.textContent = 'Error suara: ' + err.message;
@@ -322,7 +327,7 @@
     }
 
     function detectItemsFromNarration(scene) {
-      const base = Array.isArray(scene.visualItems) && scene.visualItems.length ? [...scene.visualItems] : [];
+      const base = Array.isArray(scene.visualItems) && scene.visualItems.length ? scene.visualItems.slice() : [];
       const text = (scene.narration || '').toLowerCase();
       const keywords = [
         ['koin', 'coin'],
@@ -343,8 +348,8 @@
         ['pohon', 'plant'],
         ['tanaman', 'plant']
       ];
-      keywords.forEach(([kw, item]) => {
-        if (text.includes(kw) && !base.includes(item)) base.unshift(item);
+      keywords.forEach(pair => {
+        if (text.includes(pair[0]) && !base.includes(pair[1])) base.unshift(pair[1]);
       });
       return base.length ? base.slice(0, 4) : ['coin', 'crown'];
     }
@@ -378,14 +383,13 @@
         const res = await fetch('/api/script', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ provider, model, idea, ratio, sceneCount })
+          body: JSON.stringify({ provider: provider, model: model, idea: idea, ratio: ratio, sceneCount: sceneCount })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal membuat naskah');
 
         projectData = data;
-        projectData.scenes = projectData.scenes.map(sc => ({
-          ...sc,
+        projectData.scenes = projectData.scenes.map(sc => Object.assign({}, sc, {
           resolvedItems: detectItemsFromNarration(sc)
         }));
 
@@ -459,4 +463,243 @@
         ctx.beginPath();
         ctx.moveTo(-42, 24);
         ctx.lineTo(-48, -24);
-        ctx.lineTo(-1
+        ctx.lineTo(-18, 4);
+        ctx.lineTo(0, -34);
+        ctx.lineTo(18, 4);
+        ctx.lineTo(48, -24);
+        ctx.lineTo(42, 24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'palace') {
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(-46, -12, 92, 54);
+        ctx.strokeRect(-46, -12, 92, 54);
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.moveTo(-58, -12);
+        ctx.lineTo(0, -48);
+        ctx.lineTo(58, -12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(-14, 10, 28, 32);
+        ctx.strokeRect(-14, 10, 28, 32);
+      } else if (kind === 'sword') {
+        ctx.rotate(Math.sin(t * 5) * 0.2 - 0.4);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(-6, -42);
+        ctx.lineTo(6, -42);
+        ctx.lineTo(6, 18);
+        ctx.lineTo(-6, 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-22, 16, 44, 10);
+        ctx.strokeRect(-22, 16, 44, 10);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(-6, 26, 12, 20);
+        ctx.strokeRect(-6, 26, 12, 20);
+      } else if (kind === 'island') {
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 56, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(-4, -26, 8, 32);
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.ellipse(-18, -28, 22, 10, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(18, -28, 22, 10, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'rocket') {
+        ctx.rotate(-0.35);
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 38, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(-16, 18);
+        ctx.lineTo(-32, 36);
+        ctx.lineTo(-10, 32);
+        ctx.moveTo(16, 18);
+        ctx.lineTo(32, 36);
+        ctx.lineTo(10, 32);
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'ufo') {
+        ctx.fillStyle = '#6ee7b7';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 46, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(0, -4, 20, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'star') {
+        ctx.rotate(t * 2);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 34 : 15;
+          const a = (i * Math.PI) / 5;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'plant') {
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-20, 4, 40, 32);
+        ctx.strokeRect(-20, 4, 40, 32);
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.arc(-14, -10, 18, 0, Math.PI * 2);
+        ctx.arc(14, -10, 18, 0, Math.PI * 2);
+        ctx.arc(0, -22, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#f5ebd6';
+        ctx.beginPath();
+        ctx.arc(0, -14, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#3b82f6';
+        ctx.fillRect(-22, 12, 44, 38);
+        ctx.strokeRect(-22, 12, 44, 38);
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.arc(-9, -18, 4, 0, Math.PI * 2);
+        ctx.arc(9, -18, 4, 0, Math.PI * 2);
+        ctx.arc(0, -4, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawVisualScene(canvas, scene, progress, t, sceneIdx) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const s = Math.max(0.75, Math.min(w, h) / 540);
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, scene.bgTop || '#1e293b');
+      grad.addColorStop(1, scene.bgBottom || '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = scene.groundColor || '#334155';
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.78);
+      ctx.quadraticCurveTo(w * 0.5, h * 0.72, w, h * 0.78);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      const items = scene.resolvedItems || detectItemsFromNarration(scene);
+      const count = items.length;
+
+      items.forEach((kind, idx) => {
+        const slotX = count === 1
+          ? w * 0.5
+          : w * (0.22 + (idx / (count - 1)) * 0.56);
+
+        let dx = slotX;
+        let dy = h * 0.48;
+
+        if (scene.motionStyle === 'march') {
+          dx = ((slotX + progress * w * 0.25) % (w * 0.85)) + w * 0.075;
+          dy = h * 0.52 + Math.abs(Math.sin(t * 7 + idx)) * -18 * s;
+        } else if (scene.motionStyle === 'float') {
+          dx = slotX + Math.sin(t * 2.5 + idx) * 18 * s;
+          dy = h * 0.42 + Math.cos(t * 3 + idx * 1.5) * 24 * s;
+        } else if (scene.motionStyle === 'burst') {
+          const drop = ((progress * 1.4 + idx * 0.22) % 1);
+          dx = slotX + Math.sin(t * 4 + idx) * 24 * s;
+          dy = h * 0.16 + drop * (h * 0.58);
+        } else {
+          dx = slotX + Math.sin(t * 2 + sceneIdx + idx) * 14 * s;
+          dy = h * 0.46 - Math.abs(Math.sin(t * 5 + idx * 1.3)) * 28 * s;
+        }
+
+        drawVisualObject(ctx, kind, dx, dy, s * (1 + Math.sin(progress * Math.PI) * 0.08), t + idx, scene.accentColor);
+      });
+    }
+
+    function runAnimation(shouldRecord) {
+      if (!projectData || !projectData.scenes || !projectData.scenes.length) return;
+      if (rafId) cancelAnimationFrame(rafId);
+
+      const canvas = document.getElementById('doodleCanvas');
+      const scenes = projectData.scenes;
+      const audioEl = document.getElementById('fullAudioPlayer');
+
+      const activeDurSec = (audioEl.duration && Number.isFinite(audioEl.duration) && audioEl.duration > 0)
+        ? audioEl.duration
+        : totalAudioDurationSec;
+      const perSceneMs = (activeDurSec * 1000) / scenes.length;
+      const totalMs = perSceneMs * scenes.length;
+
+      let recorder = null;
+      const chunks = [];
+      const dl = document.getElementById('downloadLink');
+      dl.style.display = 'none';
+
+      if (shouldRecord && canvas.captureStream && window.MediaRecorder) {
+        const stream = canvas.captureStream(30);
+        recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          dl.href = URL.createObjectURL(blob);
+          dl.style.display = 'block';
+        };
+        recorder.start();
+      }
+
+      if (audioEl.src) {
+        audioEl.currentTime = 0;
+        audioEl.play().catch(() => {});
+      }
+
+      const start = performance.now();
+
+      function step(now) {
+        const elapsed = now - start;
+        const t = elapsed / 1000;
+
+        if (elapsed >= totalMs) {
+          drawVisualScene(canvas, scenes[scenes.length - 1], 1, t, scenes.length - 1);
+          if (recorder && recorder.state === 'recording') recorder.stop();
+          rafId = null;
+          return;
+        }
+
+        const idx = Math.min(scenes.length - 1, Math.floor(elapsed / perSceneMs));
+        const localStart = idx * perSceneMs;
+        const p = Math.min(1, Math.max(0, (elapsed - localStart) / perSceneMs));
+        drawVisualScene(canvas, scenes[idx], p, t, idx);
+        rafId = requestAnimationFrame(step);
+      }
+
+      rafId = requestAnimationFrame(step);
+    }
+  </script>
+</body>
+</html>
