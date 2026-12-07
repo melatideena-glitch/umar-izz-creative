@@ -114,12 +114,38 @@ Gunakan bahasa Indonesia yang natural dan hidup.`;
         return res.status(response.status).json({ error: data.error?.message || 'Gagal memanggil OpenAI API' });
       }
       rawText = data.choices?.[0]?.message?.content || '';
+    } else if (provider === 'deepseek') {
+      const apiKey = process.env.DEEPSEEK_API_KEY;
+      if (!apiKey) {
+        return res.status(500).json({ error: 'DEEPSEEK_API_KEY belum diatur di Vercel.' });
+      }
+      const selectedModel = model || 'deepseek-chat';
+      const response = await fetch('https://api.deepseek.com/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: selectedModel,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ]
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        return res.status(response.status).json({ error: data.error?.message || 'Gagal memanggil DeepSeek API' });
+      }
+      rawText = data.choices?.[0]?.message?.content || '';
     } else {
       const apiKey = process.env.GEMINI_API_KEY;
       if (!apiKey) {
         return res.status(500).json({ error: 'GEMINI_API_KEY belum diatur di Vercel.' });
       }
-      const selectedModel = model || 'gemini-3.5-flash-lite';
+      const selectedModel = model || 'gemini-3.8-flash';
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`,
         {
