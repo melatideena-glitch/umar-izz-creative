@@ -18,8 +18,8 @@ export default async function handler(req, res) {
 
     const safeCount = Math.min(10, Math.max(3, Number(sceneCount) || 6));
 
-    const systemPrompt = `Kamu adalah perancang animasi edukatif/komedi bergaya doodle kartun bergaris hitam tebal (seperti karakter di dalam bingkai lingkaran/kotak dengan ekspresi jelas, tangan bisa naik ke kepala/menunjuk/santai, teks judul pendek di atas dan teks sorotan pendek di bawah, tanpa subtitle panjang).
-Buat rencana ${safeCount} adegan berurutan berdasarkan ide cerita pengguna.
+    const systemPrompt = `Kamu adalah perancang storyboard animasi visual bergaya ilustrasi kartun bergaris hitam tebal yang dinamis dan bergerak.
+Tugasmu: membuat ${safeCount} adegan berurutan berdasarkan ide cerita pengguna, lengkap dengan objek visual yang sesuai dengan narasi adegan tersebut.
 Rasio layar: ${ratio}
 
 Balas HANYA dengan JSON valid (tanpa markdown \`\`\`, tanpa teks pembuka/penutup) dengan struktur persis:
@@ -29,25 +29,36 @@ Balas HANYA dengan JSON valid (tanpa markdown \`\`\`, tanpa teks pembuka/penutup
   "scenes": [
     {
       "narration": "Kalimat narasi singkat adegan ini",
-      "topLabel": "JUDUL ATAS",
-      "bottomTitle": "Teks sorotan bawah",
-      "bgTop": "#cbb898",
-      "bgBottom": "#e8dec8",
-      "ringColor": "#c5a776",
-      "panelColor": "#4a2e1b",
-      "accentColor": "#facc15",
-      "pose": "panic",
-      "leftProp": "frame",
-      "rightProp": "none"
+      "bgTop": "#1e293b",
+      "bgBottom": "#0f172a",
+      "groundColor": "#334155",
+      "accentColor": "#fbbf24",
+      "visualItems": ["coin", "crown", "horse"],
+      "motionStyle": "bounce"
     }
   ]
 }
 
-Aturan nilai:
-- "pose": pilih salah satu dari "panic" (kedua tangan di kepala/kaget), "thinking" (tangan di dagu/mikir), "excited" (tangan terangkat ceria), "calm" (tangan di sisi badan).
-- "leftProp" dan "rightProp": pilih salah satu dari "frame", "plant", "crown", "rocket", "box", "none".
-- "topLabel" maksimal 2-3 kata singkat. "bottomTitle" maksimal 3-5 kata singkat.
-- Gunakan bahasa Indonesia yang natural dan menarik.`;
+Daftar "visualItems" yang didukung (pilih 1 sampai 4 item yang paling sesuai dengan narasi adegan):
+- "coin": koin emas berkilau
+- "horse": kuda berlari
+- "crown": mahkota kerajaan emas
+- "palace": bangunan istana/gapura bertingkat
+- "sword": pedang/keris
+- "island": pulau & laut nusantara
+- "rocket": roket meluncur
+- "ufo": piring terbang ufo
+- "star": bintang/cahaya
+- "plant": tanaman/pohon
+- "character": karakter kartun berekspresi
+
+Daftar "motionStyle" (pilih salah satu):
+- "bounce": memantul dan bergerak aktif
+- "march": berderap/berjalan maju
+- "float": melayang halus
+- "burst": menyebar/berjatuhan meriah
+
+Gunakan bahasa Indonesia yang natural dan hidup.`;
 
     const userPrompt = `Ide cerita: "${idea.trim()}"`;
     let rawText = '';
