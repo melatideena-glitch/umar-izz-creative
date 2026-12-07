@@ -74,41 +74,18 @@
       border-top: 1px solid #1f2937;
       display: none;
     }
-    .scene-card {
-      background: #090d16;
-      border: 1px solid #1f2937;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .scene-top {
+    .voice-bar {
       display: flex;
-      justify-content: space-between;
+      gap: 12px;
       align-items: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .dur-info {
       font-size: 12px;
       color: #93c5fd;
-      margin-bottom: 6px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .scene-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
       margin-top: 8px;
-      flex-wrap: wrap;
     }
-    .btn-mini {
-      padding: 7px 11px;
-      border: 1px solid #374151;
-      border-radius: 8px;
-      background: #1e293b;
-      color: #f8fafc;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    audio { height: 32px; max-width: 260px; }
     .canvas-frame {
       display: flex;
       justify-content: center;
@@ -139,7 +116,7 @@
       <h1>🎨 Studio Animasi Doodle Multi-AI</h1>
 
       <label>Ide Cerita</label>
-      <textarea id="ideaInput" placeholder="Contoh: kenapa alien tiba-tiba mampir ke bumi dan ketemu tanaman aneh"></textarea>
+      <textarea id="ideaInput" placeholder="Contoh: kenapa pentagon bikin heboh dan apa rahasianya"></textarea>
 
       <div class="row-3">
         <div>
@@ -165,18 +142,25 @@
             <select id="sceneCountSelect">
               <option value="3">3 adegan</option>
               <option value="4">4 adegan</option>
-              <option value="5" selected>5 adegan</option>
-              <option value="6">6 adegan</option>
+              <option value="5">5 adegan</option>
+              <option value="6" selected>6 adegan</option>
+              <option value="7">7 adegan</option>
+              <option value="8">8 adegan</option>
+              <option value="9">9 adegan</option>
+              <option value="10">10 adegan</option>
             </select>
           </div>
         </div>
       </div>
 
-      <button class="btn-primary" id="scriptBtn" onclick="generateScript()">1. Buat Naskah &amp; Adegan</button>
+      <button class="btn-primary" id="scriptBtn" onclick="generateScript()">1. Buat Naskah &amp; Generate Suara</button>
       <div class="status" id="statusMsg"></div>
 
-      <div class="section-box" id="voiceSection">
-        <h2>2. Generate Suara Dulu (Durasi Animasi Otomatis Mengikuti Suara)</h2>
+      <div class="section-box" id="scriptVoiceSection">
+        <h2>2. Naskah Utuh &amp; Suara Narator</h2>
+        <label>Naskah Narasi Gabungan (Bisa Diedit)</label>
+        <textarea id="fullNarrationBox" style="min-height: 110px;"></textarea>
+
         <div class="row-2">
           <div>
             <label>Karakter Suara TTS</label>
@@ -193,12 +177,15 @@
           </div>
           <div>
             <label>Gaya Suara</label>
-            <input type="text" id="voiceStyleInput" value="ceria, jelas, dan ekspresif" />
+            <input type="text" id="voiceStyleInput" value="ekspresif, jelas, dan seru" />
           </div>
         </div>
 
-        <button class="btn-amber" id="allVoiceBtn" onclick="generateAllVoices()">Generate Semua Suara Adegan</button>
-        <div id="scenesContainer"></div>
+        <button class="btn-amber" id="voiceBtn" onclick="generateFullVoice()">Generate Ulang Suara Naskah</button>
+        <div class="voice-bar">
+          <audio id="fullAudioPlayer" controls></audio>
+        </div>
+        <div class="dur-info" id="durInfoText">Total durasi animasi otomatis mengikuti durasi suara.</div>
       </div>
 
       <div class="section-box" id="animSection">
@@ -218,6 +205,7 @@
 
   <script>
     let projectData = null;
+    let totalAudioDurationSec = 24;
     let rafId = null;
 
     function syncModelDefault() {
@@ -254,22 +242,27 @@
       return new Blob([header, bytes], { type: 'audio/wav' });
     }
 
-    async function generateSceneVoice(idx) {
-      const scene = projectData.scenes[idx];
+    async function generateFullVoice() {
+      const text = document.getElementById('fullNarrationBox').value.trim();
       const voiceName = document.getElementById('voiceNameSelect').value;
       const style = document.getElementById('voiceStyleInput').value.trim();
       const status = document.getElementById('statusMsg');
+      const btn = document.getElementById('voiceBtn');
       status.textContent = '';
 
-      const btn = document.getElementById(`vbtn-${idx}`);
+      if (!text) {
+        status.textContent = 'Naskah suara masih kosong.';
+        return;
+      }
+
       btn.disabled = true;
-      btn.textContent = 'Membuat suara...';
+      btn.textContent = 'Membuat suara narasi...';
 
       try {
         const res = await fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: scene.narration, voiceName, style })
+          body: JSON.stringify({ text, voiceName, style })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal membuat suara');
@@ -285,73 +278,21 @@
         }
 
         const url = URL.createObjectURL(blob);
-        scene.audioUrl = url;
-
-        const audioEl = document.getElementById(`audio-${idx}`);
+        const audioEl = document.getElementById('fullAudioPlayer');
         audioEl.src = url;
         audioEl.onloadedmetadata = () => {
-          const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 4;
-          scene.durationSec = dur;
-          document.getElementById(`dur-${idx}`).textContent = `Durasi suara: ${dur.toFixed(1)} dtk`;
+          const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 24;
+          totalAudioDurationSec = dur;
+          const count = projectData?.scenes?.length || 1;
+          document.getElementById('durInfoText').textContent =
+            `Durasi suara total: ${dur.toFixed(1)} detik • Rata-rata ${(dur / count).toFixed(1)} detik per adegan`;
         };
       } catch (err) {
-        status.textContent = 'Error suara adegan ' + (idx + 1) + ': ' + err.message;
+        status.textContent = 'Error suara: ' + err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Buat Suara';
+        btn.textContent = 'Generate Ulang Suara Naskah';
       }
-    }
-
-    async function generateAllVoices() {
-      if (!projectData?.scenes?.length) return;
-      const btn = document.getElementById('allVoiceBtn');
-      btn.disabled = true;
-      btn.textContent = 'Membuat semua suara...';
-      for (let i = 0; i < projectData.scenes.length; i++) {
-        await generateSceneVoice(i);
-      }
-      btn.disabled = false;
-      btn.textContent = 'Generate Semua Suara Adegan';
-    }
-
-    function renderSceneCards() {
-      const box = document.getElementById('scenesContainer');
-      box.innerHTML = '';
-
-      projectData.scenes.forEach((sc, idx) => {
-        if (!sc.durationSec) sc.durationSec = 4;
-
-        const card = document.createElement('div');
-        card.className = 'scene-card';
-
-        const top = document.createElement('div');
-        top.className = 'scene-top';
-        top.innerHTML = `<span>Adegan ${idx + 1} • Kata sorot: <b>${sc.highlightWord || '-'}</b></span><span id="dur-${idx}">Durasi: ${sc.durationSec.toFixed(1)} dtk</span>`;
-
-        const ta = document.createElement('textarea');
-        ta.value = sc.narration || '';
-        ta.oninput = () => { sc.narration = ta.value; };
-
-        const actions = document.createElement('div');
-        actions.className = 'scene-actions';
-
-        const vbtn = document.createElement('button');
-        vbtn.id = `vbtn-${idx}`;
-        vbtn.className = 'btn-mini';
-        vbtn.textContent = 'Buat Suara';
-        vbtn.onclick = () => generateSceneVoice(idx);
-
-        const audioEl = document.createElement('audio');
-        audioEl.id = `audio-${idx}`;
-        audioEl.controls = true;
-
-        actions.appendChild(vbtn);
-        actions.appendChild(audioEl);
-        card.appendChild(top);
-        card.appendChild(ta);
-        card.appendChild(actions);
-        box.appendChild(card);
-      });
     }
 
     async function generateScript() {
@@ -359,7 +300,7 @@
       const provider = document.getElementById('providerSelect').value;
       const model = document.getElementById('modelInput').value.trim();
       const ratio = document.getElementById('ratioSelect').value;
-      const sceneCount = Number(document.getElementById('sceneCountSelect').value) || 5;
+      const sceneCount = Number(document.getElementById('sceneCountSelect').value) || 6;
       const status = document.getElementById('statusMsg');
       const btn = document.getElementById('scriptBtn');
 
@@ -376,7 +317,7 @@
 
       btn.disabled = true;
       btn.textContent = 'Menyusun naskah...';
-      document.getElementById('voiceSection').style.display = 'none';
+      document.getElementById('scriptVoiceSection').style.display = 'none';
       document.getElementById('animSection').style.display = 'none';
 
       try {
@@ -389,26 +330,39 @@
         if (!res.ok) throw new Error(data.error || 'Gagal membuat naskah');
 
         projectData = data;
-        renderSceneCards();
-        document.getElementById('voiceSection').style.display = 'block';
+        document.getElementById('fullNarrationBox').value =
+          data.fullNarration || data.scenes.map(s => s.narration).join(' ');
+
+        document.getElementById('scriptVoiceSection').style.display = 'block';
         document.getElementById('animSection').style.display = 'block';
-        drawDoodleFrame(canvas, projectData.scenes[0], 0, 0);
+        drawDoodleFrame(canvas, projectData.scenes[0], 0, 0, 0);
+
+        await generateFullVoice();
       } catch (err) {
         status.textContent = 'Error: ' + err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = '1. Buat Naskah & Adegan';
+        btn.textContent = '1. Buat Naskah & Generate Suara';
       }
     }
 
-    function drawProp(ctx, type, x, y, s, accent) {
+    function drawProp(ctx, type, x, y, s, accent, panelColor, t) {
+      if (!type || type === 'none') return;
       ctx.save();
-      ctx.translate(x, y);
+      ctx.translate(x, y + Math.sin(t * 4) * 5);
       ctx.scale(s, s);
       ctx.strokeStyle = '#111827';
       ctx.lineWidth = 4;
 
-      if (type === 'plant') {
+      if (type === 'frame') {
+        ctx.fillStyle = panelColor || '#4a2e1b';
+        ctx.fillRect(-26, -34, 52, 68);
+        ctx.strokeRect(-26, -34, 52, 68);
+        ctx.beginPath();
+        ctx.moveTo(0, -34);
+        ctx.lineTo(0, -52);
+        ctx.stroke();
+      } else if (type === 'plant') {
         ctx.fillStyle = '#ef4444';
         ctx.fillRect(-18, 0, 36, 30);
         ctx.strokeRect(-18, 0, 36, 30);
@@ -437,13 +391,6 @@
         ctx.ellipse(0, -6, 14, 24, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath();
-        ctx.moveTo(-8, 18);
-        ctx.lineTo(0, 32);
-        ctx.lineTo(8, 18);
-        ctx.closePath();
-        ctx.fill();
       } else if (type === 'box') {
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(-18, -18, 36, 44);
@@ -452,101 +399,139 @@
       ctx.restore();
     }
 
-    function drawDoodleFrame(canvas, scene, progress, t) {
+    function drawDoodleFrame(canvas, scene, progress, t, sceneIdx) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
       const h = canvas.height;
       const s = Math.max(0.75, Math.min(w, h) / 560);
 
       const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, scene.bgTop || '#4a2c18');
-      grad.addColorStop(1, scene.bgBottom || '#24140a');
+      grad.addColorStop(0, scene.bgTop || '#cbb898');
+      grad.addColorStop(1, scene.bgBottom || '#e8dec8');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      if (scene.showTopOrb) {
-        ctx.fillStyle = scene.accentColor || '#eab308';
-        ctx.strokeStyle = '#111827';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(w * 0.5, 16, 36 * s, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
+      ctx.save();
+      const camZoom = 1 + Math.sin(progress * Math.PI) * 0.03;
+      const camPanX = Math.sin(t * 1.4 + sceneIdx) * 8;
+      ctx.translate(w * 0.5 + camPanX, h * 0.5);
+      ctx.scale(camZoom, camZoom);
+      ctx.translate(-w * 0.5, -h * 0.5);
 
-      if (scene.showUfo) {
-        const ux = w * (0.2 + progress * 0.15);
-        const uy = h * 0.14 + Math.sin(t * 4) * 8;
-        ctx.fillStyle = '#6ee7b7';
-        ctx.strokeStyle = '#111827';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.ellipse(ux, uy, 36 * s, 12 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.arc(ux, uy - 6 * s, 12 * s, Math.PI, 0);
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      const cardY = h * 0.60;
-      ctx.fillStyle = scene.cardColor || '#f3ecd8';
+      const ringY = h * 0.44;
+      ctx.fillStyle = scene.ringColor || '#c5a776';
       ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.roundRect(-10, cardY, w + 20, h - cardY + 20, 28);
+      ctx.ellipse(w * 0.5, ringY, w * 0.44, h * 0.17, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
+      ctx.fillStyle = scene.panelColor || '#4a2e1b';
+      ctx.fillRect(w * 0.34, ringY - h * 0.21, w * 0.32, h * 0.23);
+      ctx.strokeRect(w * 0.34, ringY - h * 0.21, w * 0.32, h * 0.23);
+
+      drawProp(ctx, scene.leftProp, w * 0.22, ringY + 24 * s, s, scene.accentColor, scene.panelColor, t);
+      drawProp(ctx, scene.rightProp, w * 0.78, ringY + 24 * s, s, scene.accentColor, scene.panelColor, t);
+
+      const bounce = Math.abs(Math.sin(t * 5)) * 6;
       const charX = w * 0.5;
-      const charY = cardY - 35 * s + Math.sin(t * 6) * 4;
+      const charY = ringY + 34 * s - bounce;
 
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(charX - 10 * s, charY + 26 * s, 20 * s, 32 * s);
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(charX - 18 * s, charY + 26 * s, 14 * s, 34 * s);
+      ctx.fillRect(charX + 4 * s, charY + 26 * s, 14 * s, 34 * s);
 
-      ctx.fillStyle = '#5c3a21';
+      ctx.fillStyle = '#6b7280';
       ctx.strokeStyle = '#111827';
       ctx.lineWidth = 4;
-      ctx.fillRect(charX - 24 * s, charY - 12 * s, 48 * s, 54 * s);
-      ctx.strokeRect(charX - 24 * s, charY - 12 * s, 48 * s, 54 * s);
+      ctx.fillRect(charX - 24 * s, charY - 12 * s, 48 * s, 44 * s);
+      ctx.strokeRect(charX - 24 * s, charY - 12 * s, 48 * s, 44 * s);
 
-      ctx.fillStyle = '#d99b66';
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(charX - 2.5 * s, charY - 4 * s, 5 * s, 30 * s);
+
+      ctx.strokeStyle = '#6b7280';
+      ctx.lineWidth = 9 * s;
+      ctx.lineCap = 'round';
+      if (scene.pose === 'panic') {
+        ctx.beginPath();
+        ctx.moveTo(charX - 22 * s, charY - 6 * s);
+        ctx.lineTo(charX - 34 * s, charY - 56 * s);
+        ctx.lineTo(charX - 16 * s, charY - 70 * s);
+        ctx.moveTo(charX + 22 * s, charY - 6 * s);
+        ctx.lineTo(charX + 34 * s, charY - 56 * s);
+        ctx.lineTo(charX + 16 * s, charY - 70 * s);
+        ctx.stroke();
+      } else {
+        const wave = Math.sin(t * 7) * 10 * s;
+        ctx.beginPath();
+        ctx.moveTo(charX - 22 * s, charY - 4 * s);
+        ctx.lineTo(charX - 38 * s, charY + 12 * s + wave);
+        ctx.moveTo(charX + 22 * s, charY - 4 * s);
+        ctx.lineTo(charX + 38 * s, charY + 12 * s - wave);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#f5ebd6';
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.roundRect(charX - 28 * s, charY - 76 * s, 56 * s, 64 * s, 18);
+      ctx.roundRect(charX - 24 * s, charY - 68 * s, 48 * s, 52 * s, 16 * s);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = scene.accentColor || '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(charX - 20 * s, charY - 62 * s);
+      ctx.lineTo(charX - 8 * s, charY - 74 * s);
+      ctx.lineTo(charX + 4 * s, charY - 64 * s);
+      ctx.lineTo(charX + 18 * s, charY - 72 * s);
+      ctx.lineTo(charX + 16 * s, charY - 56 * s);
+      ctx.lineTo(charX - 18 * s, charY - 56 * s);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = '#111827';
-      ctx.fillRect(charX - 12 * s, charY - 52 * s, 24 * s, 4);
-      if (scene.mouth === 'smile') {
-        ctx.beginPath();
-        ctx.arc(charX, charY - 34 * s, 10 * s, 0, Math.PI);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(charX, charY - 32 * s, (6 + Math.abs(Math.sin(t * 10)) * 4) * s, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.beginPath();
+      ctx.arc(charX - 9 * s, charY - 44 * s, 4 * s, 0, Math.PI * 2);
+      ctx.arc(charX + 9 * s, charY - 44 * s, 4 * s, 0, Math.PI * 2);
+      ctx.fill();
 
-      drawProp(ctx, scene.leftProp || 'box', w * 0.16, cardY + 110 * s, s, scene.accentColor);
-      drawProp(ctx, scene.rightProp || 'plant', w * 0.84, cardY + 110 * s, s, scene.accentColor);
+      ctx.beginPath();
+      ctx.ellipse(charX, charY - 30 * s, 6 * s, (4 + Math.abs(Math.sin(t * 10)) * 4) * s, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-      if (scene.highlightWord) {
-        ctx.font = `900 ${Math.round(40 * s)}px system-ui, sans-serif`;
+      if (scene.topLabel) {
+        ctx.font = `900 ${Math.round(38 * s)}px system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.lineWidth = 8;
         ctx.strokeStyle = '#111827';
-        ctx.strokeText(scene.highlightWord, w * 0.5, cardY + 62 * s);
+        ctx.strokeText(scene.topLabel.toUpperCase(), w * 0.5, h * 0.14);
         ctx.fillStyle = scene.accentColor || '#facc15';
-        ctx.fillText(scene.highlightWord, w * 0.5, cardY + 62 * s);
+        ctx.fillText(scene.topLabel.toUpperCase(), w * 0.5, h * 0.14);
       }
 
-      ctx.fillStyle = '#111827';
-      ctx.font = `700 ${Math.round(18 * s)}px system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText((scene.caption || '').slice(0, 56), w * 0.5, h - 36 * s);
+      if (scene.bottomTitle) {
+        ctx.font = `900 ${Math.round(34 * s)}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#111827';
+        ctx.strokeText(scene.bottomTitle, w * 0.5, h * 0.78);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(scene.bottomTitle, w * 0.5, h * 0.78);
+      }
+
+      ctx.fillStyle = '#e5dcc5';
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(w * 0.52, h * 0.81, 64 * s, 42 * s, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
     }
 
     function runAnimation(shouldRecord) {
@@ -555,8 +540,13 @@
 
       const canvas = document.getElementById('doodleCanvas');
       const scenes = projectData.scenes;
-      const durations = scenes.map(sc => (Number(sc.durationSec) || 4) * 1000);
-      const totalMs = durations.reduce((a, b) => a + b, 0);
+      const audioEl = document.getElementById('fullAudioPlayer');
+
+      const activeDurSec = (audioEl.duration && Number.isFinite(audioEl.duration) && audioEl.duration > 0)
+        ? audioEl.duration
+        : totalAudioDurationSec;
+      const perSceneMs = (activeDurSec * 1000) / scenes.length;
+      const totalMs = perSceneMs * scenes.length;
 
       let recorder = null;
       const chunks = [];
@@ -575,36 +565,28 @@
         recorder.start();
       }
 
+      if (audioEl.src) {
+        audioEl.currentTime = 0;
+        audioEl.play().catch(() => {});
+      }
+
       const start = performance.now();
-      let lastIdx = -1;
 
       function step(now) {
         const elapsed = now - start;
         const t = elapsed / 1000;
 
         if (elapsed >= totalMs) {
-          drawDoodleFrame(canvas, scenes[scenes.length - 1], 1, t);
+          drawDoodleFrame(canvas, scenes[scenes.length - 1], 1, t, scenes.length - 1);
           if (recorder && recorder.state === 'recording') recorder.stop();
           rafId = null;
           return;
         }
 
-        let acc = 0;
-        let idx = 0;
-        for (let i = 0; i < durations.length; i++) {
-          if (elapsed < acc + durations[i]) { idx = i; break; }
-          acc += durations[i];
-        }
-
-        if (idx !== lastIdx) {
-          lastIdx = idx;
-          document.querySelectorAll('audio').forEach(a => { a.pause(); a.currentTime = 0; });
-          const aud = document.getElementById(`audio-${idx}`);
-          if (aud && aud.src) aud.play().catch(() => {});
-        }
-
-        const p = Math.min(1, Math.max(0, (elapsed - acc) / durations[idx]));
-        drawDoodleFrame(canvas, scenes[idx], p, t);
+        const idx = Math.min(scenes.length - 1, Math.floor(elapsed / perSceneMs));
+        const localStart = idx * perSceneMs;
+        const p = Math.min(1, Math.max(0, (elapsed - localStart) / perSceneMs));
+        drawDoodleFrame(canvas, scenes[idx], p, t, idx);
         rafId = requestAnimationFrame(step);
       }
 
