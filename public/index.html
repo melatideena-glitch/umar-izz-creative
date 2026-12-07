@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Animasi Ide Cerita</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      margin: 0;
+      padding: 28px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 720px;
+    }
+    .panel {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    h1 { margin: 0 0 18px 0; font-size: 22px; }
+    label { display: block; font-size: 13px; color: #9ca3af; margin: 14px 0 6px; }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      background: #090d16;
+      border: 1px solid #374151;
+      color: #f9fafb;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+    }
+    textarea { min-height: 85px; resize: vertical; }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 560px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+    .btn-primary {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { background: #4b5563; cursor: not-allowed; }
+    .status { margin-top: 12px; font-size: 13px; color: #f87171; }
+    .stage-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #1f2937;
+      display: none;
+    }
+    .canvas-frame {
+      display: flex;
+      justify-content: center;
+      background: #030712;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #1f2937;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #0f172a;
+    }
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .btn-sec {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      color: #fff;
+      background: #374151;
+    }
+    .btn-rec {
+      background: #059669;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-rec:disabled { background: #4b5563; cursor: not-allowed; }
+    .download-link {
+      display: none;
+      margin-top: 10px;
+      text-align: center;
+      padding: 12px;
+      border-radius: 10px;
+      background: #10b981;
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <h1>🎬 Studio Animasi Ide Cerita</h1>
+
+      <label>Ide Cerita</label>
+      <textarea id="ideaInput" placeholder="Contoh: buatin tentang bagaimana dinosaurus punah"></textarea>
+
+      <div class="row-2">
+        <div>
+          <label>Rasio Layar</label>
+          <select id="ratioSelect">
+            <option value="9:16">9:16 (Reels / Shorts / TikTok)</option>
+            <option value="16:9">16:9 (Widescreen / YouTube)</option>
+            <option value="1:1">1:1 (Persegi / Feed)</option>
+          </select>
+        </div>
+        <div>
+          <label>Gaya Visual</label>
+          <select id="styleSelect">
+            <option value="Motion Graphic Vektor Modern">Motion Graphic Vektor Modern</option>
+            <option value="Ilustrasi Datar Penuh Warna">Ilustrasi Datar Penuh Warna</option>
+            <option value="Gelap Dramatis Sinematik">Gelap Dramatis Sinematik</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="generateBtn" onclick="createAnimation()">Buat Video Animasi</button>
+      <div class="status" id="statusMsg"></div>
+
+      <div class="stage-box" id="stageBox">
+        <div class="canvas-frame">
+          <canvas id="animCanvas" width="540" height="960"></canvas>
+        </div>
+        <div class="controls-row">
+          <button class="btn-sec" id="replayBtn" onclick="playAnimation(false)">▶️ Putar Ulang</button>
+          <button class="btn-sec btn-rec" id="recordBtn" onclick="playAnimation(true)">🎥 Rekam &amp; Siapkan Video</button>
+        </div>
+        <a id="downloadVideoLink" class="download-link" download="animasi-cerita.webm">⬇️ Download Hasil Video (.WEBM)</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let animationData = null;
+    let rafId = null;
+    let startTime = 0;
+
+    const stars = Array.from({ length: 36 }, (_, i) => ({
+      x: ((i * 97) % 1000) / 1000,
+      y: ((i * 53) % 600) / 1000,
+      r: (i % 3) + 1.2
+    }));
+
+    function applyCanvasRatio(ratio) {
+      const canvas = document.getElementById('animCanvas');
+      if (ratio === '16:9') {
+        canvas.width = 960;
+        canvas.height = 540;
+      } else if (ratio === '1:1') {
+        canvas.width = 720;
+        canvas.height = 720;
+      } else {
+        canvas.width = 540;
+        canvas.height = 960;
+      }
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      const lines = [];
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          lines.push(line.trim());
+          line = words[n] + ' ';
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line.trim());
+      lines.forEach((l, idx) => {
+        ctx.fillText(l, x, y + idx * lineHeight);
+      });
+    }
+
+    function drawDinosaur(ctx, x, y, scale, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      const bob = Math.sin(t * 7) * 4;
+      ctx.translate(0, bob);
+
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 38, 22, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-32, -4);
+      ctx.quadraticCurveTo(-75, -18, -95, 6);
+      ctx.quadraticCurveTo(-65, 8, -32, 10);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(24, -10);
+      ctx.quadraticCurveTo(38, -42, 46, -54);
+      ctx.lineTo(66, -50);
+      ctx.lineTo(62, -36);
+      ctx.lineTo(44, -34);
+      ctx.lineTo(36, 6);
+      ctx.closePath();
+      ctx.fill();
+
+      const legSwing = Math.sin(t * 8) * 8;
+      ctx.fillRect(-16 + legSwing, 16, 10, 24);
+      ctx.fillRect(10 - legSwing, 16, 10, 24);
+
+      ctx.restore();
+    }
+
+    function drawScene(ctx, canvas, scene, localProgress, globalTime) {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, scene.bgTop || '#0f172a');
+      grad.addColorStop(1, scene.bgBottom || '#1e293b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      stars.forEach((s, i) => {
+        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(globalTime * 2 + i));
+        ctx.fillStyle = `rgba(255,255,255,${twinkle})`;
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h * 0.65, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const accent = scene.accent || '#38bdf8';
+      ctx.fillStyle = accent + '22';
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.42, Math.min(w, h) * (0.24 + 0.03 * Math.sin(globalTime * 2)), 0, Math.PI * 2);
+      ctx.fill();
+
+      if (scene.showMeteor) {
+        const mx = w * (0.85 - localProgress * 0.65);
+        const my = h * (0.12 + localProgress * 0.38);
+        ctx.save();
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(mx + 65, my - 65);
+        ctx.lineTo(mx, my);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(mx, my, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const groundY = h * 0.72;
+      ctx.fillStyle = '#020617';
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.quadraticCurveTo(w * 0.25, groundY - h * 0.06, w * 0.5, groundY);
+      ctx.quadraticCurveTo(w * 0.78, groundY + h * 0.04, w, groundY - h * 0.03);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      if (scene.showVolcano) {
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.58, groundY);
+        ctx.lineTo(w * 0.74, groundY - h * 0.18);
+        ctx.lineTo(w * 0.82, groundY - h * 0.18);
+        ctx.lineTo(w * 0.96, groundY);
+        ctx.closePath();
+        ctx.fill();
+
+        const plumeOffset = (localProgress * 50) % 50;
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.22)';
+        ctx.beginPath();
+        ctx.arc(w * 0.78, groundY - h * 0.21 - plumeOffset, 24 + localProgress * 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (scene.showDinosaurSilhouette) {
+        const dinoX = w * (0.2 + localProgress * 0.35);
+        const scale = Math.max(0.7, Math.min(w, h) / 620);
+        drawDinosaur(ctx, dinoX, groundY - 24 * scale, scale, globalTime);
+      }
+
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+      const boxH = Math.max(110, h * 0.16);
+      ctx.fillRect(24, h - boxH - 24, w - 48, boxH);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `600 ${Math.max(18, Math.round(w * 0.036))}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      wrapText(ctx, scene.caption || '', w / 2, h - boxH + 14, w - 84, Math.max(24, Math.round(w * 0.044)));
+    }
+
+    function playAnimation(shouldRecord) {
+      if (!animationData || !animationData.scenes?.length) return;
+      if (rafId) cancelAnimationFrame(rafId);
+
+      const canvas = document.getElementById('animCanvas');
+      const ctx = canvas.getContext('2d');
+      const scenes = animationData.scenes;
+      const durations = scenes.map(s => (Number(s.durationSec) || 4) * 1000);
+      const totalDuration = durations.reduce((a, b) => a + b, 0);
+
+      let recorder = null;
+      const chunks = [];
+      const recBtn = document.getElementById('recordBtn');
+      const dlLink = document.getElementById('downloadVideoLink');
+      dlLink.style.display = 'none';
+
+      if (shouldRecord && canvas.captureStream && window.MediaRecorder) {
+        const stream = canvas.captureStream(30);
+        recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        recorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          dlLink.href = url;
+          dlLink.style.display = 'block';
+          recBtn.disabled = false;
+          recBtn.textContent = '🎥 Rekam & Siapkan Video';
+        };
+        recorder.start();
+        recBtn.disabled = true;
+        recBtn.textContent = '⏺️ Sedang merekam...';
+      }
+
+      startTime = performance.now();
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const globalTime = elapsed / 1000;
+
+        if (elapsed >= totalDuration) {
+          const lastScene = scenes[scenes.length - 1];
+          drawScene(ctx, canvas, lastScene, 1, globalTime);
+          if (recorder && recorder.state === 'recording') recorder.stop();
+          rafId = null;
+          return;
+        }
+
+        let acc = 0;
+        let activeIdx = 0;
+        for (let i = 0; i < durations.length; i++) {
+          if (elapsed < acc + durations[i]) {
+            activeIdx = i;
+            break;
+          }
+          acc += durations[i];
+        }
+
+        const localProgress = Math.min(1, Math.max(0, (elapsed - acc) / durations[activeIdx]));
+        drawScene(ctx, canvas, scenes[activeIdx], localProgress, globalTime);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    async function createAnimation() {
+      const idea = document.getElementById('ideaInput').value.trim();
+      const ratio = document.getElementById('ratioSelect').value;
+      const visualStyle = document.getElementById('styleSelect').value;
+      const btn = document.getElementById('generateBtn');
+      const status = document.getElementById('statusMsg');
+      const stageBox = document.getElementById('stageBox');
+
+      status.textContent = '';
+      if (!idea) {
+        status.textContent = 'Tulis dulu ide ceritanya ya.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sedang menyusun adegan animasi...';
+      stageBox.style.display = 'none';
+      applyCanvasRatio(ratio);
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idea, ratio, visualStyle })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal membuat animasi');
+
+        animationData = data;
+        stageBox.style.display = 'block';
+        playAnimation(false);
+      } catch (err) {
+        status.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Buat Video Animasi';
+      }
+    }
+  </script>
+</body>
+</html>
