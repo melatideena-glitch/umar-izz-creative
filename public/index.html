@@ -14,7 +14,7 @@
       display: flex;
       justify-content: center;
     }
-    .wrap { width: 100%; max-width: 780px; }
+    .wrap { width: 100%; max-width: 820px; }
     .panel {
       background: #111827;
       border: 1px solid #1f2937;
@@ -48,6 +48,79 @@
     }
     @media (max-width: 640px) {
       .row-3, .row-2 { grid-template-columns: 1fr; }
+    }
+    .style-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+    }
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cat-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: #111827;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-pill.active {
+      background: #6d28d9;
+      border-color: #8b5cf6;
+      color: #ffffff;
+    }
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .style-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .style-card {
+      text-align: left;
+      background: #111827;
+      border: 1.5px solid #263244;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      color: #f8fafc;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .style-card:hover { border-color: #60a5fa; }
+    .style-card.selected {
+      border-color: #8b5cf6;
+      background: #1e1b4b;
+      box-shadow: 0 0 0 1px #8b5cf6;
+    }
+    .style-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #312e81;
+      color: #ddd6fe;
+      margin-bottom: 6px;
+    }
+    .style-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: block;
+    }
+    .style-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      display: block;
+      margin-top: 2px;
     }
     .btn-primary, .btn-amber, .btn-green {
       width: 100%;
@@ -116,7 +189,7 @@
       <h1>🎨 Studio Animasi Cerita Multi-AI</h1>
 
       <label for="ideaInput">Ide Cerita</label>
-      <textarea id="ideaInput" placeholder="Contoh: perjalanan roket menembus luar angkasa menuju planet baru dan bintang"></textarea>
+      <textarea id="ideaInput" placeholder="Contoh: perjalanan manusia ke mars dan penjelajahan luar angkasa"></textarea>
 
       <div class="row-3">
         <div>
@@ -155,6 +228,18 @@
             </select>
           </div>
         </div>
+      </div>
+
+      <div class="style-box">
+        <label style="margin-top:0;">Pilihan Model / Gaya Animasi Sebelum Generate</label>
+        <div class="cat-pills" id="categoryPills">
+          <button type="button" class="cat-pill active" data-cat="all">Semua</button>
+          <button type="button" class="cat-pill" data-cat="fit">Cocok untuk cerita ini</button>
+          <button type="button" class="cat-pill" data-cat="sketch">Sketsa &amp; Papan</button>
+          <button type="button" class="cat-pill" data-cat="visual">Kartun &amp; 3D</button>
+          <button type="button" class="cat-pill" data-cat="tech">Peta &amp; Layar</button>
+        </div>
+        <div class="style-grid" id="styleGrid"></div>
       </div>
 
       <button type="button" class="btn-primary" id="scriptBtn">1. Buat Naskah &amp; Generate Suara</button>
@@ -228,743 +313,86 @@
       ]
     };
 
+    var ANIMATION_STYLES = [
+      {
+        id: 'auto',
+        title: 'Cocok untuk Cerita',
+        sub: 'Otomatis menyesuaikan topik',
+        badge: 'Rekomendasi',
+        cats: ['all', 'fit']
+      },
+      {
+        id: 'sketch_paper',
+        title: 'Spidol di Kertas',
+        sub: 'Garis sketsa tinta di kertas terang',
+        badge: 'Sketsa',
+        cats: ['all', 'fit', 'sketch']
+      },
+      {
+        id: 'whiteboard_pen',
+        title: 'Penjelas Papan Tulis',
+        sub: 'Ilustrasi papan & diagram edukasi',
+        badge: 'Papan Tulis',
+        cats: ['all', 'fit', 'sketch']
+      },
+      {
+        id: 'cartoon_bold',
+        title: 'Kartun Garis Tebal',
+        sub: 'Warna hidup & karakter ekspresif',
+        badge: 'Kartun',
+        cats: ['all', 'visual']
+      },
+      {
+        id: 'clay_3d',
+        title: '3D & Miniatur',
+        sub: 'Bentuk bervolume & bayangan halus',
+        badge: '3D & Miniatur',
+        cats: ['all', 'visual']
+      },
+      {
+        id: 'map_data',
+        title: 'Peta & Data',
+        sub: 'Rute perjalanan, grid & penanda',
+        badge: 'Peta & Data',
+        cats: ['all', 'fit', 'tech']
+      },
+      {
+        id: 'crt_terminal',
+        title: 'Terminal & Layar',
+        sub: 'Grid gelap & cahaya antarmuka',
+        badge: 'Layar & Cahaya',
+        cats: ['all', 'tech']
+      }
+    ];
+
+    var selectedVisualStyle = 'auto';
+    var activeStyleCategory = 'all';
     var projectData = null;
     var totalAudioDurationSec = 24;
     var rafId = null;
 
-    function populateModelOptions() {
-      var provEl = document.getElementById('providerSelect');
-      var sel = document.getElementById('modelSelect');
-      if (!provEl || !sel) return;
-      var list = MODEL_PRESETS[provEl.value] || MODEL_PRESETS.gemini;
-      sel.innerHTML = '';
-      for (var i = 0; i < list.length; i++) {
-        var opt = document.createElement('option');
-        opt.value = list[i].value;
-        opt.textContent = list[i].label;
-        sel.appendChild(opt);
-      }
-    }
+    function renderStyleCards() {
+      var grid = document.getElementById('styleGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
 
-    function pcmToWavBlob(pcmBase64, sampleRate) {
-      var rate = sampleRate || 24000;
-      var bin = atob(pcmBase64);
-      var bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      for (var i = 0; i < ANIMATION_STYLES.length; i++) {
+        var st = ANIMATION_STYLES[i];
+        if (st.cats.indexOf(activeStyleCategory) === -1) continue;
 
-      var header = new ArrayBuffer(44);
-      var view = new DataView(header);
-      function writeStr(off, s) {
-        for (var j = 0; j < s.length; j++) view.setUint8(off + j, s.charCodeAt(j));
-      }
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + bytes.length, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, rate, true);
-      view.setUint32(28, rate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, bytes.length, true);
-      return new Blob([header, bytes], { type: 'audio/wav' });
-    }
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'style-card' + (selectedVisualStyle === st.id ? ' selected' : '');
+        card.setAttribute('data-style-id', st.id);
+        card.innerHTML =
+          '<span class="style-badge">' + st.badge + '</span>' +
+          '<span class="style-title">' + st.title + '</span>' +
+          '<span class="style-sub">' + st.sub + '</span>';
 
-    function generateFullVoice() {
-      var text = document.getElementById('fullNarrationBox').value.trim();
-      var voiceName = document.getElementById('voiceNameSelect').value;
-      var style = document.getElementById('voiceStyleInput').value.trim();
-      var status = document.getElementById('statusMsg');
-      var btn = document.getElementById('voiceBtn');
-      status.textContent = '';
-
-      if (!text) {
-        status.textContent = 'Naskah suara masih kosong.';
-        return Promise.resolve();
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Membuat suara narasi...';
-
-      return fetch('/api/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text, voiceName: voiceName, style: style })
-      })
-        .then(function(res) {
-          return res.json().then(function(data) {
-            if (!res.ok) throw new Error(data.error || 'Gagal membuat suara');
-            return data;
-          });
-        })
-        .then(function(data) {
-          var blob;
-          var mime = data.mimeType || '';
-          if (mime.indexOf('pcm') !== -1 || mime.indexOf('L16') !== -1) {
-            blob = pcmToWavBlob(data.base64Data, 24000);
-          } else {
-            var bin = atob(data.base64Data);
-            var arr = new Uint8Array(bin.length);
-            for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-            blob = new Blob([arr], { type: mime || 'audio/wav' });
-          }
-
-          var url = URL.createObjectURL(blob);
-          var audioEl = document.getElementById('fullAudioPlayer');
-          audioEl.src = url;
-          audioEl.onloadedmetadata = function() {
-            var dur = (Number.isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : 24;
-            totalAudioDurationSec = dur;
-            var count = (projectData && projectData.scenes) ? projectData.scenes.length : 1;
-            document.getElementById('durInfoText').textContent =
-              'Durasi suara total: ' + dur.toFixed(1) + ' detik • Rata-rata ' + (dur / count).toFixed(1) + ' detik per adegan';
-          };
-        })
-        .catch(function(err) {
-          status.textContent = 'Error suara: ' + err.message;
-        })
-        .finally(function() {
-          btn.disabled = false;
-          btn.textContent = 'Generate Ulang Suara Naskah';
+        card.addEventListener('click', function() {
+          selectedVisualStyle = this.getAttribute('data-style-id');
+          renderStyleCards();
         });
-    }
-
-    function normalizeSceneContext(scene, ideaText, index) {
-      var combined = ((ideaText || '') + ' ' + (scene.narration || '')).toLowerCase();
-      var isRoyalTopic = /\b(kerajaan|raja|ratu|kaisar|istana|mahkota|keris|kesultanan)\b/.test(combined);
-      var isSpaceTopic = /\b(luar angkasa|antariksa|planet|bintang|roket|ufo|alien|galaksi|bulan|mars)\b/.test(combined);
-      var isOceanTopic = /\b(laut|samudra|kapal|nelayan|pulau|ombak|pantai|pelayaran)\b/.test(combined);
-      var isNatureTopic = /\b(hutan|gunung|pohon|alam|hewan|sungai|desa|sawah)\b/.test(combined);
-      var isTechTopic = /\b(teknologi|robot|mesin|laboratorium|riset|data|ai|komputer|sains)\b/.test(combined);
-
-      var allowedSettings = ['city_modern', 'space_cosmos', 'nature_wild', 'ocean_sea', 'lab_tech', 'palace_hall'];
-      var setting = allowedSettings.indexOf(scene.setting) !== -1 ? scene.setting : null;
-      if (!isRoyalTopic && setting === 'palace_hall') setting = null;
-
-      if (!setting) {
-        if (isSpaceTopic) setting = 'space_cosmos';
-        else if (isOceanTopic) setting = 'ocean_sea';
-        else if (isNatureTopic) setting = 'nature_wild';
-        else if (isTechTopic) setting = 'lab_tech';
-        else if (isRoyalTopic) setting = 'palace_hall';
-        else setting = 'city_modern';
-      }
-
-      var allowedRoles = ['explorer', 'scientist', 'citizen', 'royal'];
-      var role = allowedRoles.indexOf(scene.characterRole) !== -1 ? scene.characterRole : null;
-      if (!isRoyalTopic && role === 'royal') role = null;
-      if (!role) {
-        if (isRoyalTopic) role = 'royal';
-        else if (isTechTopic) role = 'scientist';
-        else if (isSpaceTopic || isOceanTopic || isNatureTopic) role = 'explorer';
-        else role = 'citizen';
-      }
-
-      var defaultOutfit = role === 'royal'
-        ? '#14532d'
-        : role === 'scientist'
-          ? '#0f766e'
-          : role === 'explorer'
-            ? '#2563eb'
-            : '#ea580c';
-
-      var items = (Array.isArray(scene.visualItems) && scene.visualItems.length) ? scene.visualItems.slice() : [];
-      var wordMap = [
-        ['roket', 'rocket'],
-        ['ufo', 'ufo'],
-        ['alien', 'ufo'],
-        ['bintang', 'star'],
-        ['planet', 'globe'],
-        ['bumi', 'globe'],
-        ['kapal', 'ship'],
-        ['laut', 'ship'],
-        ['pulau', 'island'],
-        ['pohon', 'plant'],
-        ['hutan', 'plant'],
-        ['kuda', 'horse'],
-        ['koin', 'coin'],
-        ['emas', 'coin'],
-        ['mahkota', 'crown'],
-        ['istana', 'palace'],
-        ['pedang', 'sword'],
-        ['mesin', 'gear'],
-        ['robot', 'gear']
-      ];
-      for (var i = 0; i < wordMap.length; i++) {
-        var kw = wordMap[i][0];
-        var item = wordMap[i][1];
-        if (combined.indexOf(kw) !== -1 && items.indexOf(item) === -1) {
-          if (item === 'crown' && !isRoyalTopic) continue;
-          items.unshift(item);
-        }
-      }
-
-      var filteredItems = items.filter(function(k) {
-        return isRoyalTopic || (k !== 'crown' && k !== 'palace');
-      });
-
-      return {
-        narration: scene.narration || '',
-        setting: setting,
-        characterRole: role,
-        characterOutfit: scene.characterOutfit || defaultOutfit,
-        showBoard: scene.showBoard !== undefined ? Boolean(scene.showBoard) : (index % 2 === 1),
-        boardTheme: scene.boardTheme || (isOceanTopic ? 'map' : 'chart'),
-        mood: scene.mood || (index % 2 === 0 ? 'surprised' : 'happy'),
-        resolvedItems: filteredItems.length ? filteredItems.slice(0, 3) : (isSpaceTopic ? ['rocket', 'star'] : ['globe', 'star'])
-      };
-    }
-
-    function generateScript() {
-      var idea = document.getElementById('ideaInput').value.trim();
-      var provider = document.getElementById('providerSelect').value;
-      var model = document.getElementById('modelSelect').value;
-      var ratio = document.getElementById('ratioSelect').value;
-      var sceneCount = Number(document.getElementById('sceneCountSelect').value) || 6;
-      var status = document.getElementById('statusMsg');
-      var btn = document.getElementById('scriptBtn');
-
-      status.textContent = '';
-      if (!idea) {
-        status.textContent = 'Isi dulu ide ceritanya di kotak Ide Cerita ya.';
-        return;
-      }
-
-      var canvas = document.getElementById('doodleCanvas');
-      if (ratio === '16:9') { canvas.width = 960; canvas.height = 540; }
-      else if (ratio === '1:1') { canvas.width = 720; canvas.height = 720; }
-      else { canvas.width = 540; canvas.height = 960; }
-
-      btn.disabled = true;
-      btn.textContent = 'Menyusun naskah & adegan sesuai cerita...';
-      document.getElementById('scriptVoiceSection').style.display = 'none';
-      document.getElementById('animSection').style.display = 'none';
-
-      fetch('/api/script', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider: provider, model: model, idea: idea, ratio: ratio, sceneCount: sceneCount })
-      })
-        .then(function(res) {
-          return res.json().then(function(data) {
-            if (!res.ok) throw new Error(data.error || 'Gagal membuat naskah');
-            return data;
-          });
-        })
-        .then(function(data) {
-          projectData = data;
-          projectData.scenes = (data.scenes || []).map(function(sc, idx) {
-            return normalizeSceneContext(sc, idea, idx);
-          });
-
-          document.getElementById('fullNarrationBox').value =
-            data.fullNarration || projectData.scenes.map(function(s) { return s.narration; }).join(' ');
-
-          document.getElementById('scriptVoiceSection').style.display = 'block';
-          document.getElementById('animSection').style.display = 'block';
-          drawStoryScene(canvas, projectData.scenes[0], 0, 0, 0);
-
-          return generateFullVoice();
-        })
-        .catch(function(err) {
-          status.textContent = 'Error: ' + err.message;
-        })
-        .finally(function() {
-          btn.disabled = false;
-          btn.textContent = '1. Buat Naskah & Generate Suara';
-        });
-    }
-
-    function drawSettingBackground(ctx, setting, w, h, s, t) {
-      if (setting === 'space_cosmos') {
-        var bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, '#090d1e');
-        bg.addColorStop(1, '#1e1b4b');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.fillStyle = '#fef08a';
-        for (var i = 0; i < 18; i++) {
-          var sx = ((i * 97 + t * 14) % w);
-          var sy = ((i * 67) % (h * 0.72));
-          var r = (i % 3 === 0 ? 4 : 2.2) * s;
-          ctx.beginPath();
-          ctx.arc(sx, sy, r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.fillStyle = '#312e81';
-        ctx.beginPath();
-        ctx.ellipse(w * 0.5, h * 0.85, w * 0.75, h * 0.22, 0, 0, Math.PI * 2);
-        ctx.fill();
-        return;
-      }
-
-      if (setting === 'ocean_sea') {
-        var sky = ctx.createLinearGradient(0, 0, 0, h * 0.56);
-        sky.addColorStop(0, '#0284c7');
-        sky.addColorStop(1, '#bae6fd');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, h * 0.56);
-
-        var sea = ctx.createLinearGradient(0, h * 0.56, 0, h);
-        sea.addColorStop(0, '#0369a1');
-        sea.addColorStop(1, '#082f49');
-        ctx.fillStyle = sea;
-        ctx.fillRect(0, h * 0.56, w, h * 0.44);
-
-        ctx.strokeStyle = '#7dd3fc';
-        ctx.lineWidth = 3 * s;
-        for (var row = 0; row < 4; row++) {
-          var wy = h * 0.63 + row * 36 * s;
-          var off = Math.sin(t * 2.5 + row) * 18 * s;
-          ctx.beginPath();
-          for (var x = -40; x <= w + 40; x += 64 * s) {
-            ctx.moveTo(x + off, wy);
-            ctx.quadraticCurveTo(x + 16 * s + off, wy - 8 * s, x + 32 * s + off, wy);
-          }
-          ctx.stroke();
-        }
-        return;
-      }
-
-      if (setting === 'nature_wild') {
-        var nSky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
-        nSky.addColorStop(0, '#38bdf8');
-        nSky.addColorStop(1, '#e0f2fe');
-        ctx.fillStyle = nSky;
-        ctx.fillRect(0, 0, w, h * 0.65);
-
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.55);
-        ctx.lineTo(w * 0.3, h * 0.34);
-        ctx.lineTo(w * 0.62, h * 0.55);
-        ctx.lineTo(w * 0.85, h * 0.38);
-        ctx.lineTo(w, h * 0.55);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#16a34a';
-        ctx.fillRect(0, h * 0.75, w, h * 0.25);
-        return;
-      }
-
-      if (setting === 'lab_tech') {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 2 * s;
-        for (var gx = 0; gx <= w; gx += 48 * s) {
-          ctx.beginPath();
-          ctx.moveTo(gx, 0);
-          ctx.lineTo(gx, h);
-          ctx.stroke();
-        }
-        for (var gy = 0; gy <= h; gy += 48 * s) {
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.lineTo(w, gy);
-          ctx.stroke();
-        }
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(0, h * 0.78, w, h * 0.22);
-        return;
-      }
-
-      if (setting === 'palace_hall') {
-        ctx.fillStyle = '#7f1d1d';
-        ctx.fillRect(0, 0, w, h * 0.8);
-        ctx.fillStyle = '#d6c7b2';
-        ctx.fillRect(0, h * 0.78, w, h * 0.22);
-        ctx.fillStyle = '#b91c1c';
-        ctx.fillRect(w * 0.42, h * 0.78, w * 0.16, h * 0.22);
-        return;
-      }
-
-      var cSky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
-      cSky.addColorStop(0, '#1d4ed8');
-      cSky.addColorStop(1, '#93c5fd');
-      ctx.fillStyle = cSky;
-      ctx.fillRect(0, 0, w, h * 0.65);
-
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 3 * s;
-      var bColors = ['#334155', '#475569', '#1e293b', '#64748b'];
-      for (var bi = 0; bi < 4; bi++) {
-        var bw = w * 0.22;
-        var bh = h * (0.24 + (bi % 2) * 0.1);
-        var bx = w * (0.06 + bi * 0.23);
-        var by = h * 0.76 - bh;
-        ctx.fillStyle = bColors[bi];
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeRect(bx, by, bw, bh);
-      }
-
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(0, h * 0.76, w, h * 0.24);
-    }
-
-    function drawBoardProp(ctx, scene, x, y, s, t) {
-      if (!scene.showBoard || scene.boardTheme === 'none') return;
-      ctx.save();
-      ctx.translate(x, y + Math.sin(t * 2.5) * 3 * s);
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 3.5 * s;
-
-      var bw = 195 * s;
-      var bh = 135 * s;
-      ctx.fillStyle = '#f8fafc';
-      ctx.beginPath();
-      ctx.roundRect(-bw * 0.5, -bh * 0.5, bw, bh, 10 * s);
-      ctx.fill();
-      ctx.stroke();
-
-      if (scene.boardTheme === 'map') {
-        ctx.setLineDash([6 * s, 6 * s]);
-        ctx.strokeStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.moveTo(-bw * 0.35, 16 * s);
-        ctx.quadraticCurveTo(0, -32 * s, bw * 0.35, 12 * s);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      } else {
-        ctx.strokeStyle = '#2563eb';
-        ctx.lineWidth = 4 * s;
-        ctx.beginPath();
-        ctx.moveTo(-bw * 0.32, 24 * s);
-        ctx.lineTo(-bw * 0.05, -8 * s);
-        ctx.lineTo(bw * 0.12, 10 * s);
-        ctx.lineTo(bw * 0.34, -24 * s);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    }
-
-    function drawAdaptiveCharacter(ctx, scene, x, y, s, t) {
-      ctx.save();
-      var hop = Math.abs(Math.sin(t * 5.5)) * 5 * s;
-      ctx.translate(x, y - hop);
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 3.5 * s;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(-20 * s, 28 * s, 16 * s, 40 * s);
-      ctx.strokeRect(-20 * s, 28 * s, 16 * s, 40 * s);
-      ctx.fillRect(4 * s, 28 * s, 16 * s, 40 * s);
-      ctx.strokeRect(4 * s, 28 * s, 16 * s, 40 * s);
-
-      ctx.fillStyle = scene.characterOutfit || '#2563eb';
-      ctx.beginPath();
-      ctx.roundRect(-28 * s, -16 * s, 56 * s, 48 * s, 18 * s);
-      ctx.fill();
-      ctx.stroke();
-
-      var wave = Math.sin(t * 7) * 9 * s;
-      ctx.strokeStyle = scene.characterOutfit || '#2563eb';
-      ctx.lineWidth = 12 * s;
-      ctx.beginPath();
-      ctx.moveTo(-24 * s, -4 * s);
-      ctx.lineTo(-42 * s, 10 * s + wave);
-      ctx.moveTo(24 * s, -4 * s);
-      ctx.lineTo(42 * s, 6 * s - wave);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 3.5 * s;
-      ctx.beginPath();
-      ctx.moveTo(-24 * s, -4 * s);
-      ctx.lineTo(-42 * s, 10 * s + wave);
-      ctx.moveTo(24 * s, -4 * s);
-      ctx.lineTo(42 * s, 6 * s - wave);
-      ctx.stroke();
-
-      ctx.fillStyle = '#f1d5b8';
-      ctx.beginPath();
-      ctx.arc(0, -44 * s, 26 * s, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      if (scene.characterRole === 'royal') {
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.moveTo(-22 * s, -66 * s);
-        ctx.lineTo(-26 * s, -86 * s);
-        ctx.lineTo(-8 * s, -72 * s);
-        ctx.lineTo(0, -92 * s);
-        ctx.lineTo(8 * s, -72 * s);
-        ctx.lineTo(26 * s, -86 * s);
-        ctx.lineTo(22 * s, -66 * s);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (scene.characterRole === 'scientist') {
-        ctx.fillStyle = '#e0f2fe';
-        ctx.fillRect(-18 * s, -54 * s, 36 * s, 12 * s);
-        ctx.strokeRect(-18 * s, -54 * s, 36 * s, 12 * s);
-      } else {
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.arc(0, -46 * s, 27 * s, Math.PI * 1.05, Math.PI * 1.95);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = '#111827';
-      ctx.beginPath();
-      ctx.arc(-9 * s, -42 * s, 3.5 * s, 0, Math.PI * 2);
-      ctx.arc(9 * s, -42 * s, 3.5 * s, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (scene.mood === 'surprised') {
-        ctx.beginPath();
-        ctx.arc(0, -28 * s, 6 * s, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        ctx.arc(0, -31 * s, 6 * s, 0, Math.PI);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    }
-
-    function drawStoryObject(ctx, kind, x, y, s, t) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(s, s);
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = 3.5;
-
-      if (kind === 'rocket') {
-        ctx.rotate(-0.35 + Math.sin(t * 4) * 0.08);
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 16, 34, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.moveTo(-14, 18);
-        ctx.lineTo(-28, 34);
-        ctx.lineTo(-8, 30);
-        ctx.moveTo(14, 18);
-        ctx.lineTo(28, 34);
-        ctx.lineTo(8, 30);
-        ctx.fill();
-        ctx.stroke();
-      } else if (kind === 'ufo') {
-        ctx.fillStyle = '#34d399';
-        ctx.beginPath();
-        ctx.ellipse(0, 4, 38, 14, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#bae6fd';
-        ctx.beginPath();
-        ctx.arc(0, -4, 16, Math.PI, 0);
-        ctx.fill();
-        ctx.stroke();
-      } else if (kind === 'globe') {
-        ctx.rotate(t * 0.6);
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.arc(0, 0, 28, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath();
-        ctx.ellipse(-8, -6, 12, 8, 0.4, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (kind === 'coin') {
-        ctx.rotate(Math.sin(t * 6) * 0.25);
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.arc(0, 0, 26, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      } else if (kind === 'ship') {
-        ctx.rotate(Math.sin(t * 4) * 0.08);
-        ctx.fillStyle = '#92400e';
-        ctx.beginPath();
-        ctx.moveTo(-30, 8);
-        ctx.lineTo(30, 8);
-        ctx.lineTo(20, 22);
-        ctx.lineTo(-20, 22);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.moveTo(0, -24);
-        ctx.lineTo(22, 6);
-        ctx.lineTo(0, 6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (kind === 'plant') {
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(-16, 6, 32, 24);
-        ctx.strokeRect(-16, 6, 32, 24);
-        ctx.fillStyle = '#22c55e';
-        ctx.beginPath();
-        ctx.arc(0, -10, 22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      } else if (kind === 'gear') {
-        ctx.rotate(t * 2.2);
-        ctx.fillStyle = '#94a3b8';
-        ctx.beginPath();
-        ctx.arc(0, 0, 24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(0, 0, 9, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (kind === 'crown') {
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.moveTo(-32, 18);
-        ctx.lineTo(-36, -18);
-        ctx.lineTo(-12, 2);
-        ctx.lineTo(0, -24);
-        ctx.lineTo(12, 2);
-        ctx.lineTo(36, -18);
-        ctx.lineTo(32, 18);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (kind === 'palace') {
-        ctx.fillStyle = '#fef3c7';
-        ctx.fillRect(-34, -8, 68, 38);
-        ctx.strokeRect(-34, -8, 68, 38);
-      } else {
-        ctx.rotate(t * 2);
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath();
-        for (var i = 0; i < 10; i++) {
-          var r = i % 2 === 0 ? 28 : 12;
-          var a = (i * Math.PI) / 5;
-          var px = Math.cos(a) * r;
-          var py = Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    }
-
-    function drawStoryScene(canvas, scene, progress, t, sceneIdx) {
-      var ctx = canvas.getContext('2d');
-      var w = canvas.width;
-      var h = canvas.height;
-      var s = Math.max(0.7, Math.min(w, h) / 540);
-
-      drawSettingBackground(ctx, scene.setting, w, h, s, t);
-
-      if (scene.showBoard && scene.boardTheme !== 'none') {
-        drawBoardProp(ctx, scene, w * 0.62, h * 0.56, s, t);
-      }
-
-      var cx = scene.showBoard && scene.boardTheme !== 'none' ? w * 0.25 : w * 0.36;
-      var cy = scene.showBoard && scene.boardTheme !== 'none' ? h * 0.78 : h * 0.74;
-      drawAdaptiveCharacter(ctx, scene, cx, cy, s, t + sceneIdx);
-
-      var items = scene.resolvedItems || ['globe', 'star'];
-      for (var idx = 0; idx < items.length; idx++) {
-        var kind = items[idx];
-        var ix = w * (0.25 + idx * 0.25);
-        var iy = h * (0.26 + Math.sin(t * 3 + idx * 1.4) * 0.04);
-        drawStoryObject(ctx, kind, ix, iy, s * (1 + Math.sin(progress * Math.PI) * 0.08), t + idx);
+        grid.appendChild(card);
       }
     }
-
-    function runAnimation(shouldRecord) {
-      if (!projectData || !projectData.scenes || !projectData.scenes.length) return;
-      if (rafId) cancelAnimationFrame(rafId);
-
-      var canvas = document.getElementById('doodleCanvas');
-      var scenes = projectData.scenes;
-      var audioEl = document.getElementById('fullAudioPlayer');
-
-      var activeDurSec = (audioEl.duration && Number.isFinite(audioEl.duration) && audioEl.duration > 0)
-        ? audioEl.duration
-        : totalAudioDurationSec;
-      var perSceneMs = (activeDurSec * 1000) / scenes.length;
-      var totalMs = perSceneMs * scenes.length;
-
-      var recorder = null;
-      var chunks = [];
-      var dl = document.getElementById('downloadLink');
-      dl.style.display = 'none';
-
-      if (shouldRecord && canvas.captureStream && window.MediaRecorder) {
-        var stream = canvas.captureStream(30);
-        recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-        recorder.ondataavailable = function(e) { if (e.data && e.data.size) chunks.push(e.data); };
-        recorder.onstop = function() {
-          var blob = new Blob(chunks, { type: 'video/webm' });
-          dl.href = URL.createObjectURL(blob);
-          dl.style.display = 'block';
-        };
-        recorder.start();
-      }
-
-      if (audioEl.src) {
-        audioEl.currentTime = 0;
-        audioEl.play().catch(function() {});
-      }
-
-      var start = performance.now();
-
-      function step(now) {
-        var elapsed = now - start;
-        var t = elapsed / 1000;
-
-        if (elapsed >= totalMs) {
-          drawStoryScene(canvas, scenes[scenes.length - 1], 1, t, scenes.length - 1);
-          if (recorder && recorder.state === 'recording') recorder.stop();
-          rafId = null;
-          return;
-        }
-
-        var idx = Math.min(scenes.length - 1, Math.floor(elapsed / perSceneMs));
-        var localStart = idx * perSceneMs;
-        var p = Math.min(1, Math.max(0, (elapsed - localStart) / perSceneMs));
-        drawStoryScene(canvas, scenes[idx], p, t, idx);
-        rafId = requestAnimationFrame(step);
-      }
-
-      rafId = requestAnimationFrame(step);
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-      populateModelOptions();
-      var provEl = document.getElementById('providerSelect');
-      var scriptBtn = document.getElementById('scriptBtn');
-      var voiceBtn = document.getElementById('voiceBtn');
-      var playBtn = document.getElementById('playAnimBtn');
-      var recBtn = document.getElementById('recAnimBtn');
-
-      if (provEl) provEl.addEventListener('change', populateModelOptions);
-      if (scriptBtn) scriptBtn.addEventListener('click', generateScript);
-      if (voiceBtn) voiceBtn.addEventListener('click', generateFullVoice);
-      if (playBtn) playBtn.addEventListener('click', function() { runAnimation(false); });
-      if (recBtn) recBtn.addEventListener('click', function() { runAnimation(true); });
-    });
-  </script>
-</body>
-</html>
