@@ -94,7 +94,6 @@
       cursor: pointer;
       color: #f8fafc;
     }
-    .style-card:hover { border-color: #60a5fa; }
     .style-card.selected {
       border-color: #8b5cf6;
       background: #1e1b4b;
@@ -133,11 +132,8 @@
       color: #fff;
     }
     .btn-primary { background: #2563eb; }
-    .btn-primary:hover { background: #1d4ed8; }
     .btn-amber { background: #d97706; }
-    .btn-amber:hover { background: #b45309; }
     .btn-green { background: #059669; }
-    .btn-green:hover { background: #047857; }
     button:disabled { background: #4b5563 !important; cursor: not-allowed; }
     .status { margin-top: 10px; font-size: 13px; color: #f87171; }
     .section-box {
@@ -188,12 +184,12 @@
       <h1>🎨 Studio Animasi Cerita Multi-AI</h1>
 
       <label for="ideaInput">Ide Cerita</label>
-      <textarea id="ideaInput" placeholder="Contoh: bagaimana jika dinosaurus masih ada di bumi modern"></textarea>
+      <textarea id="ideaInput" placeholder="Contoh: bagaimana jika dinosaurus masih hidup"></textarea>
 
       <div class="row-3">
         <div>
           <label for="providerSelect">AI Pembuat Naskah</label>
-          <select id="providerSelect">
+          <select id="providerSelect" onchange="gantiProvider()">
             <option value="gemini">Gemini</option>
             <option value="claude">Claude</option>
             <option value="gpt">GPT (OpenAI)</option>
@@ -231,45 +227,45 @@
 
       <div class="style-box">
         <label style="margin-top:0;">Pilihan Model / Gaya Animasi Sebelum Generate</label>
-        <div class="cat-pills" id="categoryPills">
-          <button type="button" class="cat-pill active" data-cat="all">Semua</button>
-          <button type="button" class="cat-pill" data-cat="fit">Cocok untuk cerita ini</button>
-          <button type="button" class="cat-pill" data-cat="sketch">Sketsa &amp; Papan</button>
-          <button type="button" class="cat-pill" data-cat="visual">Kartun &amp; 3D</button>
-          <button type="button" class="cat-pill" data-cat="tech">Peta &amp; Layar</button>
+        <div class="cat-pills">
+          <button type="button" class="cat-pill active" id="pill_all" onclick="pilihKategori('all')">Semua</button>
+          <button type="button" class="cat-pill" id="pill_fit" onclick="pilihKategori('fit')">Cocok untuk cerita ini</button>
+          <button type="button" class="cat-pill" id="pill_sketch" onclick="pilihKategori('sketch')">Sketsa &amp; Papan</button>
+          <button type="button" class="cat-pill" id="pill_visual" onclick="pilihKategori('visual')">Kartun &amp; 3D</button>
+          <button type="button" class="cat-pill" id="pill_tech" onclick="pilihKategori('tech')">Peta &amp; Layar</button>
         </div>
-        <div class="style-grid" id="styleGrid">
-          <button type="button" class="style-card selected" data-style-id="auto">
+        <div class="style-grid">
+          <button type="button" class="style-card selected" id="style_auto" onclick="pilihGaya('auto')">
             <span class="style-badge">Rekomendasi</span>
             <span class="style-title">Cocok untuk Cerita</span>
             <span class="style-sub">Otomatis menyesuaikan topik</span>
           </button>
-          <button type="button" class="style-card" data-style-id="sketch_paper">
+          <button type="button" class="style-card" id="style_sketch_paper" onclick="pilihGaya('sketch_paper')">
             <span class="style-badge">Sketsa</span>
             <span class="style-title">Spidol di Kertas</span>
             <span class="style-sub">Garis sketsa tinta di kertas terang</span>
           </button>
-          <button type="button" class="style-card" data-style-id="whiteboard_pen">
+          <button type="button" class="style-card" id="style_whiteboard_pen" onclick="pilihGaya('whiteboard_pen')">
             <span class="style-badge">Papan Tulis</span>
             <span class="style-title">Penjelas Papan Tulis</span>
             <span class="style-sub">Ilustrasi papan &amp; diagram edukasi</span>
           </button>
-          <button type="button" class="style-card" data-style-id="cartoon_bold">
+          <button type="button" class="style-card" id="style_cartoon_bold" onclick="pilihGaya('cartoon_bold')">
             <span class="style-badge">Kartun</span>
             <span class="style-title">Kartun Garis Tebal</span>
             <span class="style-sub">Warna hidup &amp; karakter ekspresif</span>
           </button>
-          <button type="button" class="style-card" data-style-id="clay_3d">
+          <button type="button" class="style-card" id="style_clay_3d" onclick="pilihGaya('clay_3d')">
             <span class="style-badge">3D &amp; Miniatur</span>
             <span class="style-title">3D &amp; Miniatur</span>
             <span class="style-sub">Bentuk bervolume &amp; bayangan halus</span>
           </button>
-          <button type="button" class="style-card" data-style-id="map_data">
+          <button type="button" class="style-card" id="style_map_data" onclick="pilihGaya('map_data')">
             <span class="style-badge">Peta &amp; Data</span>
             <span class="style-title">Peta &amp; Data</span>
             <span class="style-sub">Rute perjalanan, grid &amp; penanda</span>
           </button>
-          <button type="button" class="style-card" data-style-id="crt_terminal">
+          <button type="button" class="style-card" id="style_crt_terminal" onclick="pilihGaya('crt_terminal')">
             <span class="style-badge">Layar &amp; Cahaya</span>
             <span class="style-title">Terminal &amp; Layar</span>
             <span class="style-sub">Grid gelap &amp; cahaya antarmuka</span>
@@ -277,7 +273,7 @@
         </div>
       </div>
 
-      <button type="button" class="btn-primary" id="scriptBtn">1. Buat Naskah &amp; Generate Suara</button>
+      <button type="button" class="btn-primary" id="scriptBtn" onclick="buatNaskah()">1. Buat Naskah &amp; Generate Suara</button>
       <div class="status" id="statusMsg"></div>
 
       <div class="section-box" id="scriptVoiceSection">
@@ -305,7 +301,7 @@
           </div>
         </div>
 
-        <button type="button" class="btn-amber" id="voiceBtn">Generate Ulang Suara Naskah</button>
+        <button type="button" class="btn-amber" id="voiceBtn" onclick="buatSuara()">Generate Ulang Suara Naskah</button>
         <div class="voice-bar">
           <audio id="fullAudioPlayer" controls></audio>
         </div>
@@ -315,10 +311,10 @@
       <div class="section-box" id="animSection">
         <h2>3. Putar &amp; Rekam Animasi Cerita</h2>
         <div class="row-2">
-          <button type="button" class="btn-green" id="playAnimBtn">▶️ Putar Animasi + Suara</button>
-          <button type="button" class="btn-primary" id="recAnimBtn">🎥 Rekam Video (.WEBM)</button>
+          <button type="button" class="btn-green" id="playAnimBtn" onclick="mulaiAnimasi(false)">Putar Animasi + Suara</button>
+          <button type="button" class="btn-primary" id="recAnimBtn" onclick="mulaiAnimasi(true)">Rekam Video (.WEBM)</button>
         </div>
-        <a id="downloadLink" class="download-link" download="animasi-cerita.webm">⬇️ Download Hasil Video (.WEBM)</a>
+        <a id="downloadLink" class="download-link" download="animasi-cerita.webm">Download Hasil Video (.WEBM)</a>
 
         <div class="canvas-frame">
           <canvas id="doodleCanvas" width="540" height="960"></canvas>
@@ -328,287 +324,250 @@
   </div>
 
   <script>
-    var MODEL_PRESETS = {
+    var DAFTAR_MODEL = {
       gemini: [
-        { value: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
-        { value: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite' }
+        ['gemini-3.8-flash', 'Gemini 3.8 Flash'],
+        ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite']
       ],
       claude: [
-        { value: 'claude-sonnet-4-5', label: 'Claude Sonnet 4.5' },
-        { value: 'claude-haiku-4-5', label: 'Claude Haiku 4.5' }
+        ['claude-sonnet-4-5', 'Claude Sonnet 4.5'],
+        ['claude-haiku-4-5', 'Claude Haiku 4.5']
       ],
       gpt: [
-        { value: 'gpt-4o-mini', label: 'GPT-4o Mini' },
-        { value: 'gpt-4.1-mini', label: 'GPT-4.1 Mini' },
-        { value: 'gpt-4o', label: 'GPT-4o' }
+        ['gpt-4o-mini', 'GPT-4o Mini'],
+        ['gpt-4.1-mini', 'GPT-4.1 Mini'],
+        ['gpt-4o', 'GPT-4o']
       ],
       deepseek: [
-        { value: 'deepseek-chat', label: 'DeepSeek Chat (V3)' },
-        { value: 'deepseek-reasoner', label: 'DeepSeek Reasoner (R1)' }
+        ['deepseek-chat', 'DeepSeek Chat (V3)'],
+        ['deepseek-reasoner', 'DeepSeek Reasoner (R1)']
       ]
     };
 
-    var ANIMATION_STYLES = [
-      { id: 'auto', title: 'Cocok untuk Cerita', sub: 'Otomatis menyesuaikan topik', badge: 'Rekomendasi', cats: ['all', 'fit'] },
-      { id: 'sketch_paper', title: 'Spidol di Kertas', sub: 'Garis sketsa tinta di kertas terang', badge: 'Sketsa', cats: ['all', 'fit', 'sketch'] },
-      { id: 'whiteboard_pen', title: 'Penjelas Papan Tulis', sub: 'Ilustrasi papan & diagram edukasi', badge: 'Papan Tulis', cats: ['all', 'fit', 'sketch'] },
-      { id: 'cartoon_bold', title: 'Kartun Garis Tebal', sub: 'Warna hidup & karakter ekspresif', badge: 'Kartun', cats: ['all', 'visual'] },
-      { id: 'clay_3d', title: '3D & Miniatur', sub: 'Bentuk bervolume & bayangan halus', badge: '3D & Miniatur', cats: ['all', 'visual'] },
-      { id: 'map_data', title: 'Peta & Data', sub: 'Rute perjalanan, grid & penanda', badge: 'Peta & Data', cats: ['all', 'fit', 'tech'] },
-      { id: 'crt_terminal', title: 'Terminal & Layar', sub: 'Grid gelap & cahaya antarmuka', badge: 'Layar & Cahaya', cats: ['all', 'tech'] }
-    ];
+    var KATEGORI_GAYA = {
+      all: ['auto', 'sketch_paper', 'whiteboard_pen', 'cartoon_bold', 'clay_3d', 'map_data', 'crt_terminal'],
+      fit: ['auto', 'sketch_paper', 'whiteboard_pen', 'map_data'],
+      sketch: ['sketch_paper', 'whiteboard_pen'],
+      visual: ['cartoon_bold', 'clay_3d'],
+      tech: ['map_data', 'crt_terminal']
+    };
 
-    var selectedVisualStyle = 'auto';
-    var activeStyleCategory = 'all';
-    var projectData = null;
-    var totalAudioDurationSec = 24;
-    var rafId = null;
+    var gayaTerpilih = 'auto';
+    var dataProyek = null;
+    var durasiAudioDetik = 24;
+    var animFrameId = null;
 
-    function setStatusError(msg) {
-      var el = document.getElementById('statusMsg');
-      if (el) el.textContent = msg || '';
-    }
-
-    function renderStyleCards() {
-      var grid = document.getElementById('styleGrid');
-      if (!grid) return;
-      var html = '';
-      for (var i = 0; i < ANIMATION_STYLES.length; i++) {
-        var st = ANIMATION_STYLES[i];
-        if (st.cats.indexOf(activeStyleCategory) === -1) continue;
-        var selClass = selectedVisualStyle === st.id ? ' selected' : '';
-        html +=
-          '<button type="button" class="style-card' + selClass + '" data-style-id="' + st.id + '">' +
-            '<span class="style-badge">' + st.badge + '</span>' +
-            '<span class="style-title">' + st.title + '</span>' +
-            '<span class="style-sub">' + st.sub + '</span>' +
-          '</button>';
-      }
-      grid.innerHTML = html;
-    }
-
-    function populateModelOptions() {
-      var provEl = document.getElementById('providerSelect');
-      var sel = document.getElementById('modelSelect');
-      if (!provEl || !sel) return;
-      var list = MODEL_PRESETS[provEl.value] || MODEL_PRESETS.gemini;
-      sel.innerHTML = '';
+    function gantiProvider() {
+      var p = document.getElementById('providerSelect').value;
+      var mSel = document.getElementById('modelSelect');
+      var list = DAFTAR_MODEL[p] || DAFTAR_MODEL.gemini;
+      mSel.innerHTML = '';
       for (var i = 0; i < list.length; i++) {
-        var opt = document.createElement('option');
-        opt.value = list[i].value;
-        opt.textContent = list[i].label;
-        sel.appendChild(opt);
+        var op = document.createElement('option');
+        op.value = list[i][0];
+        op.textContent = list[i][1];
+        mSel.appendChild(op);
       }
     }
 
-    function pcmToWavBlob(pcmBase64, sampleRate) {
-      var rate = sampleRate || 24000;
-      var bin = atob(pcmBase64);
+    function pilihKategori(kat) {
+      var semuaPill = document.querySelectorAll('.cat-pill');
+      for (var i = 0; i < semuaPill.length; i++) {
+        semuaPill[i].classList.remove('active');
+      }
+      var aktif = document.getElementById('pill_' + kat);
+      if (aktif) aktif.classList.add('active');
+
+      var boleh = KATEGORI_GAYA[kat] || KATEGORI_GAYA.all;
+      var semuaKartu = document.querySelectorAll('.style-card');
+      for (var j = 0; j < semuaKartu.length; j++) {
+        var idKartu = semuaKartu[j].id.replace('style_', '');
+        semuaKartu[j].style.display = (boleh.indexOf(idKartu) !== -1) ? 'block' : 'none';
+      }
+    }
+
+    function pilihGaya(gaya) {
+      gayaTerpilih = gaya;
+      var semuaKartu = document.querySelectorAll('.style-card');
+      for (var i = 0; i < semuaKartu.length; i++) {
+        semuaKartu[i].classList.remove('selected');
+      }
+      var kartu = document.getElementById('style_' + gaya);
+      if (kartu) kartu.classList.add('selected');
+    }
+
+    function pcmKeWav(b64, rate) {
+      var sr = rate || 24000;
+      var bin = atob(b64);
       var bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-
-      var header = new ArrayBuffer(44);
-      var view = new DataView(header);
-      function writeStr(off, s) {
-        for (var j = 0; j < s.length; j++) view.setUint8(off + j, s.charCodeAt(j));
+      var buf = new ArrayBuffer(44);
+      var view = new DataView(buf);
+      function tulis(off, str) {
+        for (var j = 0; j < str.length; j++) view.setUint8(off + j, str.charCodeAt(j));
       }
-      writeStr(0, 'RIFF');
+      tulis(0, 'RIFF');
       view.setUint32(4, 36 + bytes.length, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
+      tulis(8, 'WAVE');
+      tulis(12, 'fmt ');
       view.setUint32(16, 16, true);
       view.setUint16(20, 1, true);
       view.setUint16(22, 1, true);
-      view.setUint32(24, rate, true);
-      view.setUint32(28, rate * 2, true);
+      view.setUint32(24, sr, true);
+      view.setUint32(28, sr * 2, true);
       view.setUint16(32, 2, true);
       view.setUint16(34, 16, true);
-      writeStr(36, 'data');
+      tulis(36, 'data');
       view.setUint32(40, bytes.length, true);
-      return new Blob([header, bytes], { type: 'audio/wav' });
+      return new Blob([buf, bytes], { type: 'audio/wav' });
     }
 
-    function generateFullVoice() {
-      var text = document.getElementById('fullNarrationBox').value.trim();
-      var voiceName = document.getElementById('voiceNameSelect').value;
-      var style = document.getElementById('voiceStyleInput').value.trim();
+    function buatSuara() {
+      var teks = document.getElementById('fullNarrationBox').value.trim();
+      var suara = document.getElementById('voiceNameSelect').value;
+      var gayaSuara = document.getElementById('voiceStyleInput').value.trim();
+      var status = document.getElementById('statusMsg');
       var btn = document.getElementById('voiceBtn');
-      setStatusError('');
+      status.textContent = '';
 
-      if (!text) {
-        setStatusError('Naskah suara masih kosong.');
+      if (!teks) {
+        status.textContent = 'Naskah suara masih kosong.';
         return Promise.resolve();
       }
-
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Membuat suara narasi...';
-      }
+      btn.disabled = true;
+      btn.textContent = 'Membuat suara narasi...';
 
       return fetch('/api/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text, voiceName: voiceName, style: style })
+        body: JSON.stringify({ text: teks, voiceName: suara, style: gayaSuara })
       })
-        .then(function(res) {
-          return res.json().then(function(data) {
-            if (!res.ok) throw new Error(data.error || 'Gagal membuat suara');
-            return data;
+        .then(function(r) {
+          return r.json().then(function(d) {
+            if (!r.ok) throw new Error(d.error || 'Gagal membuat suara');
+            return d;
           });
         })
-        .then(function(data) {
+        .then(function(d) {
+          var mime = d.mimeType || '';
           var blob;
-          var mime = data.mimeType || '';
           if (mime.indexOf('pcm') !== -1 || mime.indexOf('L16') !== -1) {
-            blob = pcmToWavBlob(data.base64Data, 24000);
+            blob = pcmKeWav(d.base64Data, 24000);
           } else {
-            var bin = atob(data.base64Data);
+            var bin = atob(d.base64Data);
             var arr = new Uint8Array(bin.length);
             for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
             blob = new Blob([arr], { type: mime || 'audio/wav' });
           }
-
-          var url = URL.createObjectURL(blob);
           var audioEl = document.getElementById('fullAudioPlayer');
-          audioEl.src = url;
+          audioEl.src = URL.createObjectURL(blob);
           audioEl.onloadedmetadata = function() {
             var dur = (Number.isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : 24;
-            totalAudioDurationSec = dur;
-            var count = (projectData && projectData.scenes) ? projectData.scenes.length : 1;
+            durasiAudioDetik = dur;
+            var jml = (dataProyek && dataProyek.scenes) ? dataProyek.scenes.length : 1;
             document.getElementById('durInfoText').textContent =
-              'Durasi suara total: ' + dur.toFixed(1) + ' detik • Rata-rata ' + (dur / count).toFixed(1) + ' detik per adegan';
+              'Durasi suara total: ' + dur.toFixed(1) + ' detik • Rata-rata ' + (dur / jml).toFixed(1) + ' detik per adegan';
           };
         })
         .catch(function(err) {
-          setStatusError('Error suara: ' + err.message);
+          status.textContent = 'Error suara: ' + err.message;
         })
         .finally(function() {
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = 'Generate Ulang Suara Naskah';
-          }
+          btn.disabled = false;
+          btn.textContent = 'Generate Ulang Suara Naskah';
         });
     }
 
-    function normalizeSceneContext(scene, ideaText, index) {
-      var combined = ((ideaText || '') + ' ' + (scene.narration || '')).toLowerCase();
-      var isRoyalTopic = /\b(kerajaan|raja|ratu|kaisar|istana|mahkota|keris|kesultanan)\b/.test(combined);
-      var isSpaceTopic = /\b(luar angkasa|antariksa|planet|bintang|roket|ufo|alien|galaksi|bulan|mars)\b/.test(combined);
-      var isOceanTopic = /\b(laut|samudra|kapal|nelayan|pulau|ombak|pantai|pelayaran)\b/.test(combined);
-      var isNatureTopic = /\b(hutan|gunung|pohon|alam|hewan|sungai|desa|sawah|dinosaurus|dino)\b/.test(combined);
-      var isTechTopic = /\b(teknologi|robot|mesin|laboratorium|riset|data|ai|komputer|sains)\b/.test(combined);
+    function rapikanAdegan(adegan, ideTeks, idx) {
+      var gabung = ((ideTeks || '') + ' ' + (adegan.narration || '')).toLowerCase();
+      var isKerajaan = /\b(kerajaan|raja|ratu|kaisar|istana|mahkota|keris|kesultanan)\b/.test(gabung);
+      var isAngkasa = /\b(luar angkasa|antariksa|planet|bintang|roket|ufo|alien|galaksi|bulan|mars)\b/.test(gabung);
+      var isLaut = /\b(laut|samudra|kapal|nelayan|pulau|ombak|pantai|pelayaran)\b/.test(gabung);
+      var isAlam = /\b(hutan|gunung|pohon|alam|hewan|sungai|desa|sawah|dinosaurus|dino)\b/.test(gabung);
+      var isTekno = /\b(teknologi|robot|mesin|laboratorium|riset|data|ai|komputer|sains)\b/.test(gabung);
 
-      var allowedStyles = ['cartoon_bold', 'sketch_paper', 'whiteboard_pen', 'clay_3d', 'map_data', 'crt_terminal'];
-      var chosenStyle = selectedVisualStyle !== 'auto'
-        ? selectedVisualStyle
-        : (allowedStyles.indexOf(scene.visualStyle) !== -1 ? scene.visualStyle : 'cartoon_bold');
+      var styleAktif = gayaTerpilih !== 'auto' ? gayaTerpilih : (adegan.visualStyle || 'cartoon_bold');
 
-      var allowedSettings = ['city_modern', 'space_cosmos', 'nature_wild', 'ocean_sea', 'lab_tech', 'palace_hall'];
-      var setting = allowedSettings.indexOf(scene.setting) !== -1 ? scene.setting : null;
-      if (!isRoyalTopic && setting === 'palace_hall') setting = null;
-
+      var setting = adegan.setting;
+      if (!isKerajaan && setting === 'palace_hall') setting = null;
       if (!setting) {
-        if (isSpaceTopic) setting = 'space_cosmos';
-        else if (isOceanTopic) setting = 'ocean_sea';
-        else if (isNatureTopic) setting = 'nature_wild';
-        else if (isTechTopic) setting = 'lab_tech';
-        else if (isRoyalTopic) setting = 'palace_hall';
+        if (isAngkasa) setting = 'space_cosmos';
+        else if (isLaut) setting = 'ocean_sea';
+        else if (isAlam) setting = 'nature_wild';
+        else if (isTekno) setting = 'lab_tech';
+        else if (isKerajaan) setting = 'palace_hall';
         else setting = 'city_modern';
       }
 
-      var allowedRoles = ['explorer', 'scientist', 'citizen', 'royal'];
-      var role = allowedRoles.indexOf(scene.characterRole) !== -1 ? scene.characterRole : null;
-      if (!isRoyalTopic && role === 'royal') role = null;
-      if (!role) {
-        if (isRoyalTopic) role = 'royal';
-        else if (isTechTopic) role = 'scientist';
-        else if (isSpaceTopic || isOceanTopic || isNatureTopic) role = 'explorer';
-        else role = 'citizen';
+      var peran = adegan.characterRole;
+      if (!isKerajaan && peran === 'royal') peran = null;
+      if (!peran) {
+        if (isKerajaan) peran = 'royal';
+        else if (isTekno) peran = 'scientist';
+        else if (isAngkasa || isLaut || isAlam) peran = 'explorer';
+        else peran = 'citizen';
       }
 
-      var defaultOutfit = role === 'royal'
-        ? '#14532d'
-        : role === 'scientist'
-          ? '#0f766e'
-          : role === 'explorer'
-            ? '#2563eb'
-            : '#ea580c';
+      var baju = adegan.characterOutfit || (peran === 'royal' ? '#14532d' : peran === 'scientist' ? '#0f766e' : peran === 'explorer' ? '#2563eb' : '#ea580c');
 
-      var items = (Array.isArray(scene.visualItems) && scene.visualItems.length) ? scene.visualItems.slice() : [];
-      var wordMap = [
-        ['dinosaurus', 'dino'],
-        ['dino', 'dino'],
-        ['roket', 'rocket'],
-        ['ufo', 'ufo'],
-        ['alien', 'ufo'],
-        ['bintang', 'star'],
-        ['planet', 'globe'],
-        ['mars', 'globe'],
-        ['bumi', 'globe'],
-        ['kapal', 'ship'],
-        ['laut', 'ship'],
-        ['pulau', 'island'],
-        ['pohon', 'plant'],
-        ['hutan', 'plant'],
-        ['kuda', 'horse'],
-        ['koin', 'coin'],
-        ['emas', 'coin'],
-        ['mahkota', 'crown'],
-        ['istana', 'palace'],
-        ['pedang', 'sword'],
-        ['mesin', 'gear'],
-        ['robot', 'gear']
+      var itemList = (Array.isArray(adegan.visualItems) && adegan.visualItems.length) ? adegan.visualItems.slice() : [];
+      var kamus = [
+        ['dinosaurus', 'dino'], ['dino', 'dino'],
+        ['roket', 'rocket'], ['ufo', 'ufo'], ['alien', 'ufo'],
+        ['bintang', 'star'], ['planet', 'globe'], ['mars', 'globe'], ['bumi', 'globe'],
+        ['kapal', 'ship'], ['laut', 'ship'], ['pulau', 'island'],
+        ['pohon', 'plant'], ['hutan', 'plant'],
+        ['koin', 'coin'], ['emas', 'coin'],
+        ['mahkota', 'crown'], ['istana', 'palace'],
+        ['mesin', 'gear'], ['robot', 'gear']
       ];
-      for (var i = 0; i < wordMap.length; i++) {
-        var kw = wordMap[i][0];
-        var item = wordMap[i][1];
-        if (combined.indexOf(kw) !== -1 && items.indexOf(item) === -1) {
-          if (item === 'crown' && !isRoyalTopic) continue;
-          items.unshift(item);
+      for (var i = 0; i < kamus.length; i++) {
+        var kata = kamus[i][0];
+        var kode = kamus[i][1];
+        if (gabung.indexOf(kata) !== -1 && itemList.indexOf(kode) === -1) {
+          if ((kode === 'crown' || kode === 'palace') && !isKerajaan) continue;
+          itemList.unshift(kode);
         }
       }
-
-      var filteredItems = items.filter(function(k) {
-        return isRoyalTopic || (k !== 'crown' && k !== 'palace');
+      itemList = itemList.filter(function(k) {
+        return isKerajaan || (k !== 'crown' && k !== 'palace');
       });
 
       return {
-        narration: scene.narration || '',
-        visualStyle: chosenStyle,
+        narration: adegan.narration || '',
+        visualStyle: styleAktif,
         setting: setting,
-        characterRole: role,
-        characterOutfit: scene.characterOutfit || defaultOutfit,
-        showBoard: scene.showBoard !== undefined ? Boolean(scene.showBoard) : (index % 2 === 1),
-        boardTheme: scene.boardTheme || (isOceanTopic || chosenStyle === 'map_data' ? 'map' : 'chart'),
-        mood: scene.mood || (index % 2 === 0 ? 'surprised' : 'happy'),
-        resolvedItems: filteredItems.length ? filteredItems.slice(0, 3) : (isNatureTopic ? ['dino', 'plant', 'star'] : ['globe', 'star'])
+        characterRole: peran,
+        characterOutfit: baju,
+        showBoard: adegan.showBoard !== undefined ? Boolean(adegan.showBoard) : (idx % 2 === 1),
+        boardTheme: adegan.boardTheme || (isLaut || styleAktif === 'map_data' ? 'map' : 'chart'),
+        mood: adegan.mood || (idx % 2 === 0 ? 'surprised' : 'happy'),
+        resolvedItems: itemList.length ? itemList.slice(0, 3) : (isAlam ? ['dino', 'plant', 'star'] : ['globe', 'star'])
       };
     }
 
-    function generateScript() {
-      var ideaEl = document.getElementById('ideaInput');
-      var idea = ideaEl ? ideaEl.value.trim() : '';
-      var provider = document.getElementById('providerSelect').value;
-      var model = document.getElementById('modelSelect').value;
-      var ratio = document.getElementById('ratioSelect').value;
-      var sceneCount = Number(document.getElementById('sceneCountSelect').value) || 6;
+    function buatNaskah() {
+      var ide = document.getElementById('ideaInput').value.trim();
+      var prov = document.getElementById('providerSelect').value;
+      var mod = document.getElementById('modelSelect').value;
+      var rasio = document.getElementById('ratioSelect').value;
+      var jml = Number(document.getElementById('sceneCountSelect').value) || 6;
+      var status = document.getElementById('statusMsg');
       var btn = document.getElementById('scriptBtn');
+      status.textContent = '';
 
-      setStatusError('');
-      if (!idea) {
-        setStatusError('Isi dulu ide ceritanya di kotak Ide Cerita ya.');
+      if (!ide) {
+        status.textContent = 'Isi dulu ide ceritanya di kotak Ide Cerita ya.';
         return;
       }
 
       var canvas = document.getElementById('doodleCanvas');
-      if (ratio === '16:9') { canvas.width = 960; canvas.height = 540; }
-      else if (ratio === '1:1') { canvas.width = 720; canvas.height = 720; }
+      if (rasio === '16:9') { canvas.width = 960; canvas.height = 540; }
+      else if (rasio === '1:1') { canvas.width = 720; canvas.height = 720; }
       else { canvas.width = 540; canvas.height = 960; }
 
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Menyusun naskah & gaya animasi...';
-      }
+      btn.disabled = true;
+      btn.textContent = 'Menyusun naskah & gaya animasi...';
       document.getElementById('scriptVoiceSection').style.display = 'none';
       document.getElementById('animSection').style.display = 'none';
 
@@ -616,49 +575,63 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          provider: provider,
-          model: model,
-          idea: idea,
-          ratio: ratio,
-          sceneCount: sceneCount,
-          visualStyle: selectedVisualStyle
+          provider: prov,
+          model: mod,
+          idea: ide,
+          ratio: rasio,
+          sceneCount: jml,
+          visualStyle: gayaTerpilih
         })
       })
-        .then(function(res) {
-          return res.json().then(function(data) {
-            if (!res.ok) throw new Error(data.error || 'Gagal membuat naskah');
-            return data;
+        .then(function(r) {
+          return r.json().then(function(d) {
+            if (!r.ok) throw new Error(d.error || 'Gagal membuat naskah');
+            return d;
           });
         })
-        .then(function(data) {
-          projectData = data;
-          projectData.scenes = (data.scenes || []).map(function(sc, idx) {
-            return normalizeSceneContext(sc, idea, idx);
+        .then(function(d) {
+          dataProyek = d;
+          dataProyek.scenes = (d.scenes || []).map(function(sc, idx) {
+            return rapikanAdegan(sc, ide, idx);
           });
-
           document.getElementById('fullNarrationBox').value =
-            data.fullNarration || projectData.scenes.map(function(s) { return s.narration; }).join(' ');
-
+            d.fullNarration || dataProyek.scenes.map(function(s) { return s.narration; }).join(' ');
           document.getElementById('scriptVoiceSection').style.display = 'block';
           document.getElementById('animSection').style.display = 'block';
-          drawStoryScene(canvas, projectData.scenes[0], 0, 0, 0);
-
-          return generateFullVoice();
+          gambarAdegan(canvas, dataProyek.scenes[0], 0, 0, 0);
+          return buatSuara();
         })
         .catch(function(err) {
-          setStatusError('Error: ' + err.message);
+          status.textContent = 'Error: ' + err.message;
         })
         .finally(function() {
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = '1. Buat Naskah & Generate Suara';
-          }
+          btn.disabled = false;
+          btn.textContent = '1. Buat Naskah & Generate Suara';
         });
     }
 
-    function drawSettingBackground(ctx, scene, w, h, s, t) {
-      var style = scene.visualStyle || 'cartoon_bold';
-      var setting = scene.setting || 'city_modern';
+    function warnaGaris(ctx, style, s) {
+      if (style === 'sketch_paper') {
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.4 * s;
+      } else if (style === 'whiteboard_pen') {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.6 * s;
+      } else if (style === 'crt_terminal') {
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.5 * s;
+      } else if (style === 'clay_3d') {
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.lineWidth = 2 * s;
+      } else {
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 3.5 * s;
+      }
+    }
+
+    function gambarLatar(ctx, sc, w, h, s, t) {
+      var style = sc.visualStyle || 'cartoon_bold';
+      var setting = sc.setting || 'city_modern';
 
       if (style === 'sketch_paper') {
         ctx.fillStyle = '#faf7f0';
@@ -666,118 +639,246 @@
         ctx.strokeStyle = '#e7e0d2';
         ctx.lineWidth = 1.5 * s;
         for (var y = 36 * s; y < h; y += 36 * s) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(w, y);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
         }
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 3 * s;
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.78);
-        ctx.lineTo(w, h * 0.78);
-        ctx.stroke();
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 3 * s;
+        ctx.beginPath(); ctx.moveTo(0, h * 0.78); ctx.lineTo(w, h * 0.78); ctx.stroke();
         return;
       }
-
       if (style === 'whiteboard_pen') {
         ctx.fillStyle = '#f1f5f9';
         ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1.5 * s;
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5 * s;
         for (var gx = 40 * s; gx < w; gx += 40 * s) {
-          ctx.beginPath();
-          ctx.moveTo(gx, 0);
-          ctx.lineTo(gx, h);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
         }
         for (var gy = 40 * s; gy < h; gy += 40 * s) {
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.lineTo(w, gy);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
         }
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 3 * s;
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.78);
-        ctx.lineTo(w, h * 0.78);
-        ctx.stroke();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3 * s;
+        ctx.beginPath(); ctx.moveTo(0, h * 0.78); ctx.lineTo(w, h * 0.78); ctx.stroke();
         return;
       }
-
       if (style === 'crt_terminal') {
-        ctx.fillStyle = '#050b14';
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = 'rgba(34, 211, 238, 0.14)';
-        ctx.lineWidth = 1.5 * s;
+        ctx.fillStyle = '#050b14'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.14)'; ctx.lineWidth = 1.5 * s;
         for (var cx = 0; cx < w; cx += 36 * s) {
-          ctx.beginPath();
-          ctx.moveTo(cx, 0);
-          ctx.lineTo(cx, h);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
         }
         for (var cy = 0; cy < h; cy += 36 * s) {
-          ctx.beginPath();
-          ctx.moveTo(0, cy);
-          ctx.lineTo(w, cy);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
         }
         ctx.fillStyle = 'rgba(34, 211, 238, 0.08)';
         ctx.fillRect(0, ((t * 90) % h), w, 14 * s);
         return;
       }
-
       if (style === 'map_data') {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
-        ctx.lineWidth = 1.5 * s;
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)'; ctx.lineWidth = 1.5 * s;
         for (var mx = 0; mx < w; mx += 44 * s) {
-          ctx.beginPath();
-          ctx.moveTo(mx, 0);
-          ctx.lineTo(mx, h);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mx, 0); ctx.lineTo(mx, h); ctx.stroke();
         }
         for (var my = 0; my < h; my += 44 * s) {
-          ctx.beginPath();
-          ctx.moveTo(0, my);
-          ctx.lineTo(w, my);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, my); ctx.lineTo(w, my); ctx.stroke();
         }
-        ctx.strokeStyle = '#38bdf8';
-        ctx.setLineDash([8 * s, 8 * s]);
-        ctx.lineWidth = 3 * s;
-        ctx.beginPath();
-        ctx.moveTo(w * 0.15, h * 0.72);
-        ctx.quadraticCurveTo(w * 0.5, h * 0.45, w * 0.85, h * 0.3);
-        ctx.stroke();
+        ctx.strokeStyle = '#38bdf8'; ctx.setLineDash([8 * s, 8 * s]); ctx.lineWidth = 3 * s;
+        ctx.beginPath(); ctx.moveTo(w * 0.15, h * 0.72); ctx.quadraticCurveTo(w * 0.5, h * 0.45, w * 0.85, h * 0.3); ctx.stroke();
         ctx.setLineDash([]);
         return;
       }
-
       if (setting === 'space_cosmos') {
         var bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, '#090d1e');
-        bg.addColorStop(1, '#1e1b4b');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-
+        bg.addColorStop(0, '#090d1e'); bg.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#fef08a';
         for (var i = 0; i < 18; i++) {
-          var sx = ((i * 97 + t * 14) % w);
-          var sy = ((i * 67) % (h * 0.72));
-          var r = (i % 3 === 0 ? 4 : 2.2) * s;
           ctx.beginPath();
-          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.arc(((i * 97 + t * 14) % w), ((i * 67) % (h * 0.72)), (i % 3 === 0 ? 4 : 2.2) * s, 0, Math.PI * 2);
           ctx.fill();
         }
-
         ctx.fillStyle = '#312e81';
+        ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.85, w * 0.75, h * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+        return;
+      }
+      if (setting === 'ocean_sea') {
+        var sky = ctx.createLinearGradient(0, 0, 0, h * 0.56);
+        sky.addColorStop(0, '#0284c7'); sky.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.56);
+        var sea = ctx.createLinearGradient(0, h * 0.56, 0, h);
+        sea.addColorStop(0, '#0369a1'); sea.addColorStop(1, '#082f49');
+        ctx.fillStyle = sea; ctx.fillRect(0, h * 0.56, w, h * 0.44);
+        return;
+      }
+      if (setting === 'nature_wild') {
+        var nSky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+        nSky.addColorStop(0, '#38bdf8'); nSky.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = nSky; ctx.fillRect(0, 0, w, h * 0.65);
+        ctx.fillStyle = '#4ade80';
         ctx.beginPath();
-        ctx.ellipse(w * 0.5, h * 0.85, w * 0.75, h * 0.22, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(0, h * 0.55); ctx.lineTo(w * 0.3, h * 0.34); ctx.lineTo(w * 0.62, h * 0.55);
+        ctx.lineTo(w * 0.85, h * 0.38); ctx.lineTo(w, h * 0.55); ctx.lineTo(w, h); ctx.lineTo(0, h);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, h * 0.75, w, h * 0.25);
+        return;
+      }
+      if (setting === 'lab_tech') {
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(0, h * 0.78, w, h * 0.22);
+        return;
+      }
+      if (setting === 'palace_hall') {
+        ctx.fillStyle = '#7f1d1d'; ctx.fillRect(0, 0, w, h * 0.8);
+        ctx.fillStyle = '#d6c7b2'; ctx.fillRect(0, h * 0.78, w, h * 0.22);
         return;
       }
 
-      if (setting === 'ocean_sea') {
+      var cSky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+      cSky.addColorStop(0, '#1d4ed8'); cSky.addColorStop(1, '#93c5fd');
+      ctx.fillStyle = cSky; ctx.fillRect(0, 0, w, h * 0.65);
+      var bCols = ['#334155', '#475569', '#1e293b', '#64748b'];
+      for (var bi = 0; bi < 4; bi++) {
+        var bw = w * 0.22; var bh = h * (0.24 + (bi % 2) * 0.1);
+        ctx.fillStyle = bCols[bi];
+        ctx.fillRect(w * (0.06 + bi * 0.23), h * 0.76 - bh, bw, bh);
+      }
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(0, h * 0.76, w, h * 0.24);
+    }
+
+    function gambarKarakter(ctx, sc, x, y, s, t) {
+      var style = sc.visualStyle || 'cartoon_bold';
+      var polosan = (style === 'sketch_paper' || style === 'whiteboard_pen');
+      var baju = polosan ? 'transparent' : (style === 'crt_terminal' ? '#0891b2' : sc.characterOutfit);
+      var kulit = polosan ? 'transparent' : (style === 'crt_terminal' ? '#67e8f9' : '#f1d5b8');
+
+      ctx.save();
+      if (style === 'clay_3d') {
+        ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 12 * s; ctx.shadowOffsetY = 6 * s;
+      }
+      ctx.translate(x, y - Math.abs(Math.sin(t * 5.5)) * 5 * s);
+      warnaGaris(ctx, style, s);
+
+      ctx.fillStyle = baju;
+      ctx.beginPath(); ctx.roundRect(-28 * s, -16 * s, 56 * s, 48 * s, 18 * s);
+      if (!polosan) ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = kulit;
+      ctx.beginPath(); ctx.arc(0, -44 * s, 26 * s, 0, Math.PI * 2);
+      if (!polosan) ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = style === 'crt_terminal' ? '#22d3ee' : '#111827';
+      ctx.beginPath();
+      ctx.arc(-9 * s, -42 * s, 3.5 * s, 0, Math.PI * 2);
+      ctx.arc(9 * s, -42 * s, 3.5 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      if (sc.mood === 'surprised') ctx.arc(0, -28 * s, 6 * s, 0, Math.PI * 2);
+      else ctx.arc(0, -31 * s, 6 * s, 0, Math.PI);
+      if (sc.mood === 'surprised') ctx.fill(); else ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function gambarObjek(ctx, jenis, x, y, s, t, style) {
+      var polosan = (style === 'sketch_paper' || style === 'whiteboard_pen');
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      warnaGaris(ctx, style, 1);
+
+      if (jenis === 'dino') {
+        ctx.fillStyle = style === 'crt_terminal' ? '#0e7490' : '#16a34a';
+        ctx.beginPath(); ctx.ellipse(0, 6, 30, 18, 0, 0, Math.PI * 2);
+        if (!polosan) ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(22, -16, 14, 0, Math.PI * 2);
+        if (!polosan) ctx.fill(); ctx.stroke();
+      } else if (jenis === 'rocket') {
+        ctx.rotate(-0.35 + Math.sin(t * 4) * 0.08);
+        ctx.fillStyle = style === 'crt_terminal' ? '#0e7490' : '#f8fafc';
+        ctx.beginPath(); ctx.ellipse(0, 0, 16, 34, 0, 0, Math.PI * 2);
+        if (!polosan) ctx.fill(); ctx.stroke();
+      } else if (jenis === 'plant') {
+        ctx.fillStyle = style === 'crt_terminal' ? '#115e59' : '#22c55e';
+        ctx.beginPath(); ctx.arc(0, -6, 24, 0, Math.PI * 2);
+        if (!polosan) ctx.fill(); ctx.stroke();
+      } else if (jenis === 'globe') {
+        ctx.fillStyle = style === 'crt_terminal' ? '#0369a1' : '#38bdf8';
+        ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2);
+        if (!polosan) ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = style === 'crt_terminal' ? '#22d3ee' : '#fde047';
+        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        if (!polosan) ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function gambarAdegan(canvas, sc, prog, t, idx) {
+      var ctx = canvas.getContext('2d');
+      var w = canvas.width; var h = canvas.height;
+      var s = Math.max(0.7, Math.min(w, h) / 540);
+      var style = sc.visualStyle || gayaTerpilih || 'cartoon_bold';
+
+      gambarLatar(ctx, sc, w, h, s, t);
+      gambarKarakter(ctx, sc, w * 0.32, h * 0.75, s, t + idx);
+
+      var items = sc.resolvedItems || ['globe', 'star'];
+      for (var i = 0; i < items.length; i++) {
+        gambarObjek(ctx, items[i], w * (0.28 + i * 0.24), h * (0.3 + Math.sin(t * 3 + i) * 0.04), s, t + i, style);
+      }
+    }
+
+    function mulaiAnimasi(rekam) {
+      if (!dataProyek || !dataProyek.scenes || !dataProyek.scenes.length) return;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+
+      var canvas = document.getElementById('doodleCanvas');
+      var scenes = dataProyek.scenes;
+      var audioEl = document.getElementById('fullAudioPlayer');
+      var durAktif = (audioEl.duration && Number.isFinite(audioEl.duration) && audioEl.duration > 0)
+        ? audioEl.duration : durasiAudioDetik;
+      var perAdeganMs = (durAktif * 1000) / scenes.length;
+      var totalMs = perAdeganMs * scenes.length;
+
+      var recorder = null;
+      var chunks = [];
+      var dl = document.getElementById('downloadLink');
+      dl.style.display = 'none';
+
+      if (rekam && canvas.captureStream && window.MediaRecorder) {
+        recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: 'video/webm' });
+        recorder.ondataavailable = function(e) { if (e.data && e.data.size) chunks.push(e.data); };
+        recorder.onstop = function() {
+          dl.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+          dl.style.display = 'block';
+        };
+        recorder.start();
+      }
+
+      if (audioEl.src) {
+        audioEl.currentTime = 0;
+        audioEl.play().catch(function() {});
+      }
+
+      var mulai = performance.now();
+      function langkah(sekarang) {
+        var lewat = sekarang - mulai;
+        var t = lewat / 1000;
+        if (lewat >= totalMs) {
+          gambarAdegan(canvas, scenes[scenes.length - 1], 1, t, scenes.length - 1);
+          if (recorder && recorder.state === 'recording') recorder.stop();
+          animFrameId = null;
+          return;
+        }
+        var idx = Math.min(scenes.length - 1, Math.floor(lewat / perAdeganMs));
+        var p = Math.min(1, Math.max(0, (lewat - idx * perAdeganMs) / perAdeganMs));
+        gambarAdegan(canvas, scenes[idx], p, t, idx);
+        animFrameId = requestAnimationFrame(langkah);
+      }
+      animFrameId = requestAnimationFrame(langkah);
+    }
+  </script>
+</body>
+</html>
