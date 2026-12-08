@@ -18,8 +18,8 @@ export default async function handler(req, res) {
 
     const safeCount = Math.min(10, Math.max(3, Number(sceneCount) || 6));
 
-    const systemPrompt = `Kamu adalah perancang storyboard animasi visual bergaya ilustrasi kartun bergaris hitam tebal yang dinamis dan bergerak.
-Tugasmu: membuat ${safeCount} adegan berurutan berdasarkan ide cerita pengguna, lengkap dengan objek visual yang sesuai dengan narasi adegan tersebut.
+    const systemPrompt = `Kamu adalah sutradara animasi cerita bergaya kartun 2D bergaris hitam tebal yang ekspresif dan bercerita lewat visual (latar ruangan/tempat, karakter berekspresi, papan ilustrasi/peta/objek, dan efek kilau), mirip gaya komik/animasi sejarah & cerita seru.
+Buat ${safeCount} adegan berurutan berdasarkan ide cerita pengguna.
 Rasio layar: ${ratio}
 
 Balas HANYA dengan JSON valid (tanpa markdown \`\`\`, tanpa teks pembuka/penutup) dengan struktur persis:
@@ -29,34 +29,22 @@ Balas HANYA dengan JSON valid (tanpa markdown \`\`\`, tanpa teks pembuka/penutup
   "scenes": [
     {
       "narration": "Kalimat narasi singkat adegan ini",
-      "bgTop": "#1e293b",
-      "bgBottom": "#0f172a",
-      "groundColor": "#334155",
-      "accentColor": "#fbbf24",
-      "visualItems": ["coin", "crown", "horse"],
-      "motionStyle": "bounce"
+      "setting": "palace_hall",
+      "boardType": "map_voyage",
+      "showRoyal": true,
+      "showNarrator": true,
+      "narratorMood": "surprised",
+      "royalMood": "proud",
+      "visualItems": ["coin", "crown", "ship"]
     }
   ]
 }
 
-Daftar "visualItems" yang didukung (pilih 1 sampai 4 item yang paling sesuai dengan narasi adegan):
-- "coin": koin emas berkilau
-- "horse": kuda berlari
-- "crown": mahkota kerajaan emas
-- "palace": bangunan istana/gapura bertingkat
-- "sword": pedang/keris
-- "island": pulau & laut nusantara
-- "rocket": roket meluncur
-- "ufo": piring terbang ufo
-- "star": bintang/cahaya
-- "plant": tanaman/pohon
-- "character": karakter kartun berekspresi
-
-Daftar "motionStyle" (pilih salah satu):
-- "bounce": memantul dan bergerak aktif
-- "march": berderap/berjalan maju
-- "float": melayang halus
-- "burst": menyebar/berjatuhan meriah
+Pilihan nilai yang valid:
+- "setting": "palace_hall" (aula merah/emas berlampion & pintu besar), "royal_court" (balairung hangat bernuansa kerajaan), "ocean_voyage" (laut lepas & cakrawala), "kingdom_land" (dataran & langit cerita).
+- "boardType": "map_voyage" (papan gulungan dengan peta jalur kapal & tanda tanya), "elixir_orb" (papan bingkai emas dengan ramuan/cahaya berkilau), "none" (tanpa papan, fokus karakter & objek).
+- "narratorMood" dan "royalMood": "surprised" (mata lebar & mulut terbuka kaget), "happy" (mata melengkung ceria/puas), "thinking" (penasaran/mikir).
+- "visualItems": pilih 1 sampai 4 item dari ["coin", "horse", "crown", "palace", "sword", "island", "ship", "rocket", "ufo", "star", "plant"].
 
 Gunakan bahasa Indonesia yang natural dan hidup.`;
 
