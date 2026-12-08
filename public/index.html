@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Animasi Visual Multi-AI</title>
+  <title>Studio Animasi Cerita Multi-AI</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -113,10 +113,10 @@
 <body>
   <div class="wrap">
     <div class="panel">
-      <h1>🎨 Studio Animasi Visual Multi-AI</h1>
+      <h1>🎨 Studio Animasi Cerita Multi-AI</h1>
 
       <label>Ide Cerita</label>
-      <textarea id="ideaInput" placeholder="Contoh: bagaimana jika indonesia masih jadi kerajaan"></textarea>
+      <textarea id="ideaInput" placeholder="Contoh: bagaimana jika indonesia masih negara kerajaan dengan istana megah, koin emas, dan pelayaran nusantara"></textarea>
 
       <div class="row-3">
         <div>
@@ -193,12 +193,12 @@
       </div>
 
       <div class="section-box" id="animSection">
-        <h2>3. Putar &amp; Rekam Animasi (Gambar Saja)</h2>
+        <h2>3. Putar &amp; Rekam Animasi Cerita</h2>
         <div class="row-2">
           <button class="btn-green" id="playAnimBtn" onclick="runAnimation(false)">▶️ Putar Animasi + Suara</button>
           <button class="btn-primary" id="recAnimBtn" onclick="runAnimation(true)">🎥 Rekam Video (.WEBM)</button>
         </div>
-        <a id="downloadLink" class="download-link" download="animasi-visual.webm">⬇️ Download Hasil Video (.WEBM)</a>
+        <a id="downloadLink" class="download-link" download="animasi-cerita.webm">⬇️ Download Hasil Video (.WEBM)</a>
 
         <div class="canvas-frame">
           <canvas id="doodleCanvas" width="540" height="960"></canvas>
@@ -326,10 +326,10 @@
       }
     }
 
-    function detectItemsFromNarration(scene) {
-      const base = Array.isArray(scene.visualItems) && scene.visualItems.length ? scene.visualItems.slice() : [];
+    function enrichSceneFromNarration(scene, index) {
       const text = (scene.narration || '').toLowerCase();
-      const keywords = [
+      const items = Array.isArray(scene.visualItems) && scene.visualItems.length ? scene.visualItems.slice() : [];
+      const mapWords = [
         ['koin', 'coin'],
         ['emas', 'coin'],
         ['kuda', 'horse'],
@@ -340,18 +340,44 @@
         ['pedang', 'sword'],
         ['keris', 'sword'],
         ['pulau', 'island'],
-        ['laut', 'island'],
+        ['kapal', 'ship'],
+        ['laut', 'ship'],
         ['roket', 'rocket'],
         ['ufo', 'ufo'],
-        ['alien', 'ufo'],
         ['bintang', 'star'],
-        ['pohon', 'plant'],
-        ['tanaman', 'plant']
+        ['pohon', 'plant']
       ];
-      keywords.forEach(pair => {
-        if (text.includes(pair[0]) && !base.includes(pair[1])) base.unshift(pair[1]);
+      mapWords.forEach(pair => {
+        if (text.includes(pair[0]) && !items.includes(pair[1])) items.unshift(pair[1]);
       });
-      return base.length ? base.slice(0, 4) : ['coin', 'crown'];
+
+      let setting = scene.setting;
+      if (!setting) {
+        if (text.includes('laut') || text.includes('kapal') || text.includes('pulau')) setting = 'ocean_voyage';
+        else if (index % 2 === 0) setting = 'palace_hall';
+        else setting = 'royal_court';
+      }
+
+      let boardType = scene.boardType;
+      if (!boardType) {
+        if (text.includes('kapal') || text.includes('laut') || text.includes('peta') || text.includes('perjalanan')) {
+          boardType = 'map_voyage';
+        } else if (text.includes('rahasia') || text.includes('ajaib') || text.includes('emas')) {
+          boardType = 'elixir_orb';
+        } else {
+          boardType = 'none';
+        }
+      }
+
+      return Object.assign({}, scene, {
+        setting: setting,
+        boardType: boardType,
+        showRoyal: scene.showRoyal !== undefined ? Boolean(scene.showRoyal) : true,
+        showNarrator: scene.showNarrator !== undefined ? Boolean(scene.showNarrator) : true,
+        narratorMood: scene.narratorMood || (index % 2 === 0 ? 'surprised' : 'thinking'),
+        royalMood: scene.royalMood || 'happy',
+        resolvedItems: items.length ? items.slice(0, 3) : ['coin', 'crown']
+      });
     }
 
     async function generateScript() {
@@ -375,7 +401,7 @@
       else { canvas.width = 540; canvas.height = 960; }
 
       btn.disabled = true;
-      btn.textContent = 'Menyusun naskah & objek visual...';
+      btn.textContent = 'Menyusun naskah & adegan cerita...';
       document.getElementById('scriptVoiceSection').style.display = 'none';
       document.getElementById('animSection').style.display = 'none';
 
@@ -389,16 +415,14 @@
         if (!res.ok) throw new Error(data.error || 'Gagal membuat naskah');
 
         projectData = data;
-        projectData.scenes = projectData.scenes.map(sc => Object.assign({}, sc, {
-          resolvedItems: detectItemsFromNarration(sc)
-        }));
+        projectData.scenes = data.scenes.map((sc, idx) => enrichSceneFromNarration(sc, idx));
 
         document.getElementById('fullNarrationBox').value =
           data.fullNarration || data.scenes.map(s => s.narration).join(' ');
 
         document.getElementById('scriptVoiceSection').style.display = 'block';
         document.getElementById('animSection').style.display = 'block';
-        drawVisualScene(canvas, projectData.scenes[0], 0, 0, 0);
+        drawStoryScene(canvas, projectData.scenes[0], 0, 0, 0);
 
         await generateFullVoice();
       } catch (err) {
@@ -409,7 +433,411 @@
       }
     }
 
-    function drawVisualObject(ctx, kind, x, y, s, t, accent) {
+    function drawSparkle(ctx, x, y, r, t) {
+      const pulse = 0.7 + Math.sin(t * 7 + x) * 0.35;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, r);
+      ctx.quadraticCurveTo(0, 0, -r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -r);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSettingBackground(ctx, setting, w, h, s, t) {
+      if (setting === 'ocean_voyage') {
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+        sky.addColorStop(0, '#38bdf8');
+        sky.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h * 0.62);
+
+        const sea = ctx.createLinearGradient(0, h * 0.62, 0, h);
+        sea.addColorStop(0, '#0284c7');
+        sea.addColorStop(1, '#0c4a6e');
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, h * 0.62, w, h * 0.38);
+
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 3 * s;
+        for (let row = 0; row < 4; row++) {
+          const wy = h * 0.68 + row * 34 * s;
+          const shift = Math.sin(t * 2 + row) * 16 * s;
+          ctx.beginPath();
+          for (let x = -40; x <= w + 40; x += 60 * s) {
+            ctx.moveTo(x + shift, wy);
+            ctx.quadraticCurveTo(x + 15 * s + shift, wy - 8 * s, x + 30 * s + shift, wy);
+          }
+          ctx.stroke();
+        }
+        return;
+      }
+
+      const wallMain = setting === 'royal_court' ? '#7c2d12' : '#7f1d1d';
+      const wallPanel = setting === 'royal_court' ? '#5c1d0c' : '#581111';
+      const gold = '#d97706';
+
+      ctx.fillStyle = wallMain;
+      ctx.fillRect(0, 0, w, h * 0.8);
+
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 4 * s;
+
+      // Panel pintu & bingkai emas di dinding
+      ctx.fillStyle = wallPanel;
+      ctx.fillRect(w * 0.46, h * 0.16, w * 0.44, h * 0.56);
+      ctx.strokeRect(w * 0.46, h * 0.16, w * 0.44, h * 0.56);
+
+      // Kancing pintu emas
+      ctx.fillStyle = '#eab308';
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          ctx.beginPath();
+          ctx.arc(w * (0.52 + c * 0.1), h * (0.26 + r * 0.11), 6 * s, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Ornamen lingkaran emas di dinding kiri
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 9 * s;
+      ctx.beginPath();
+      ctx.arc(w * 0.25, h * 0.34, 34 * s, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Pilar & balok atas
+      ctx.fillStyle = gold;
+      ctx.fillRect(w * 0.32, h * 0.08, w * 0.62, 14 * s);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 3 * s;
+      ctx.strokeRect(w * 0.32, h * 0.08, w * 0.62, 14 * s);
+
+      // Lampion gantung bergoyang pelan
+      const sway = Math.sin(t * 2.4) * 5 * s;
+      const lx = w * 0.14 + sway;
+      const ly = h * 0.18;
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 3 * s;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.14, 0);
+      ctx.lineTo(lx, ly - 24 * s);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.ellipse(lx, ly, 28 * s, 34 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(lx - 5 * s, ly + 34 * s, 10 * s, 16 * s);
+
+      // Lantai ubin & karpet merah
+      ctx.fillStyle = '#d6c7b2';
+      ctx.fillRect(0, h * 0.78, w, h * 0.22);
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.42, h * 0.78);
+      ctx.lineTo(w * 0.76, h * 0.78);
+      ctx.lineTo(w * 0.88, h);
+      ctx.lineTo(w * 0.32, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function drawBoardProp(ctx, boardType, x, y, s, t) {
+      if (!boardType || boardType === 'none') return;
+      ctx.save();
+      ctx.translate(x, y + Math.sin(t * 2.5) * 3 * s);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 4 * s;
+
+      const bw = 210 * s;
+      const bh = 155 * s;
+
+      // Bingkai papan / gulungan
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.roundRect(-bw * 0.5, -bh * 0.5, bw, bh, 10 * s);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(-bw * 0.54, -bh * 0.56, bw * 1.08, 14 * s);
+      ctx.strokeRect(-bw * 0.54, -bh * 0.56, bw * 1.08, 14 * s);
+
+      if (boardType === 'map_voyage') {
+        // Daratan kiri & jalur putus-putus ke tanda tanya
+        ctx.fillStyle = '#d6b88c';
+        ctx.beginPath();
+        ctx.arc(-bw * 0.45, 8 * s, 38 * s, -Math.PI * 0.4, Math.PI * 0.4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.setLineDash([7 * s, 7 * s]);
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 3.5 * s;
+        ctx.beginPath();
+        ctx.moveTo(-bw * 0.22, 6 * s);
+        ctx.quadraticCurveTo(0, -34 * s, bw * 0.28, 22 * s);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Kapal kecil bergerak di sepanjang rute
+        const boatProg = (Math.sin(t * 1.8) + 1) * 0.5;
+        const bx = (-0.2 + boatProg * 0.45) * bw;
+        const by = (-14 - Math.sin(boatProg * Math.PI) * 18) * s;
+        ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 2.5 * s;
+        ctx.beginPath();
+        ctx.moveTo(bx - 12 * s, by);
+        ctx.lineTo(bx + 12 * s, by);
+        ctx.lineTo(bx + 8 * s, by + 8 * s);
+        ctx.lineTo(bx - 8 * s, by + 8 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(bx, by - 14 * s);
+        ctx.lineTo(bx + 10 * s, by - 2 * s);
+        ctx.lineTo(bx, by - 2 * s);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tanda tanya tujuan
+        ctx.font = `900 ${Math.round(32 * s)}px system-ui, sans-serif`;
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 4 * s;
+        ctx.strokeText('?', bw * 0.32, 42 * s);
+        ctx.fillText('?', bw * 0.32, 42 * s);
+      } else if (boardType === 'elixir_orb') {
+        // Ilustrasi kapsul/ramuan bercahaya dengan bintang kilau
+        ctx.save();
+        ctx.translate(0, 6 * s);
+        ctx.rotate(-0.45 + Math.sin(t * 4) * 0.08);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.roundRect(-18 * s, -34 * s, 36 * s, 68 * s, 18 * s);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-17 * s, 0);
+        ctx.lineTo(17 * s, 0);
+        ctx.stroke();
+        ctx.restore();
+        drawSparkle(ctx, -34 * s, -20 * s, 12 * s, t);
+        drawSparkle(ctx, 36 * s, 26 * s, 10 * s, t + 1);
+      }
+
+      ctx.restore();
+    }
+
+    function drawRoyalCharacter(ctx, x, y, s, mood, t) {
+      ctx.save();
+      const bob = Math.sin(t * 4) * 4 * s;
+      ctx.translate(x, y + bob);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 4 * s;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      // Jubah kerajaan hijau beraksen emas
+      ctx.fillStyle = '#14532d';
+      ctx.beginPath();
+      ctx.moveTo(-36 * s, -22 * s);
+      ctx.lineTo(36 * s, -22 * s);
+      ctx.lineTo(52 * s, 88 * s);
+      ctx.lineTo(-52 * s, 88 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sabuk & kerah emas
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(-38 * s, 18 * s, 76 * s, 14 * s);
+      ctx.strokeRect(-38 * s, 18 * s, 76 * s, 14 * s);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-10 * s, 18 * s, 20 * s, 14 * s);
+
+      // Lengan bergerak
+      const armSwing = Math.sin(t * 6) * 0.25;
+      ctx.save();
+      ctx.translate(-36 * s, -12 * s);
+      ctx.rotate(0.4 + armSwing);
+      ctx.fillStyle = '#14532d';
+      ctx.fillRect(-32 * s, -8 * s, 34 * s, 20 * s);
+      ctx.strokeRect(-32 * s, -8 * s, 34 * s, 20 * s);
+      ctx.fillStyle = '#d6b48c';
+      ctx.beginPath();
+      ctx.arc(-36 * s, 2 * s, 10 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(36 * s, -12 * s);
+      ctx.rotate(-0.4 - armSwing);
+      ctx.fillStyle = '#14532d';
+      ctx.fillRect(-2 * s, -8 * s, 34 * s, 20 * s);
+      ctx.strokeRect(-2 * s, -8 * s, 34 * s, 20 * s);
+      ctx.fillStyle = '#d6b48c';
+      ctx.beginPath();
+      ctx.arc(36 * s, 2 * s, 10 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Kepala & topi pejabat/kerajaan
+      ctx.fillStyle = '#d6b48c';
+      ctx.beginPath();
+      ctx.arc(0, -48 * s, 28 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(-30 * s, -84 * s, 60 * s, 18 * s);
+      ctx.strokeRect(-30 * s, -84 * s, 60 * s, 18 * s);
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(-28 * s, -70 * s, 56 * s, 6 * s);
+
+      // Mata & kumis tipis
+      ctx.fillStyle = '#111827';
+      if (mood === 'surprised') {
+        ctx.beginPath();
+        ctx.arc(-10 * s, -48 * s, 5 * s, 0, Math.PI * 2);
+        ctx.arc(10 * s, -48 * s, 5 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, -30 * s, 6 * s, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.lineWidth = 3 * s;
+        ctx.beginPath();
+        ctx.arc(-10 * s, -48 * s, 6 * s, Math.PI, 0);
+        ctx.moveTo(4 * s, -48 * s);
+        ctx.arc(10 * s, -48 * s, 6 * s, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-12 * s, -34 * s);
+        ctx.quadraticCurveTo(0, -26 * s, 12 * s, -34 * s);
+        ctx.stroke();
+      }
+
+      drawSparkle(ctx, -28 * s, -98 * s, 9 * s, t);
+      drawSparkle(ctx, 26 * s, -104 * s, 8 * s, t + 1.4);
+
+      ctx.restore();
+    }
+
+    function drawNarratorCharacter(ctx, x, y, s, mood, t) {
+      ctx.save();
+      const hop = Math.abs(Math.sin(t * 5.5)) * 6 * s;
+      ctx.translate(x, y - hop);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 4 * s;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      // Celana gelap
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-22 * s, 32 * s, 18 * s, 44 * s);
+      ctx.strokeRect(-22 * s, 32 * s, 18 * s, 44 * s);
+      ctx.fillRect(4 * s, 32 * s, 18 * s, 44 * s);
+      ctx.strokeRect(4 * s, 32 * s, 18 * s, 44 * s);
+
+      // Baju merah dengan emblem kecil
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.roundRect(-30 * s, -16 * s, 60 * s, 54 * s, 20 * s);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 3 * s;
+      ctx.beginPath();
+      ctx.arc(0, 12 * s, 7 * s, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Tangan bergerak
+      const wave = Math.sin(t * 8) * 10 * s;
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 14 * s;
+      ctx.beginPath();
+      ctx.moveTo(-26 * s, -4 * s);
+      ctx.lineTo(-46 * s, 10 * s + wave);
+      ctx.moveTo(26 * s, -4 * s);
+      ctx.lineTo(46 * s, 4 * s - wave);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 4 * s;
+      ctx.beginPath();
+      ctx.moveTo(-26 * s, -4 * s);
+      ctx.lineTo(-46 * s, 10 * s + wave);
+      ctx.moveTo(26 * s, -4 * s);
+      ctx.lineTo(46 * s, 4 * s - wave);
+      ctx.stroke();
+
+      // Kepala & rambut poni
+      ctx.fillStyle = '#d6b48c';
+      ctx.beginPath();
+      ctx.arc(0, -48 * s, 30 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.arc(0, -50 * s, 31 * s, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.lineTo(24 * s, -54 * s);
+      ctx.lineTo(-24 * s, -54 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Mata & ekspresi
+      ctx.fillStyle = '#111827';
+      if (mood === 'surprised') {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-10 * s, -46 * s, 6.5 * s, 0, Math.PI * 2);
+        ctx.arc(10 * s, -46 * s, 6.5 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.arc(-10 * s, -46 * s, 2.8 * s, 0, Math.PI * 2);
+        ctx.arc(10 * s, -46 * s, 2.8 * s, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(0, -29 * s, 6.5 * s, 8.5 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.lineWidth = 3 * s;
+        ctx.beginPath();
+        ctx.arc(-10 * s, -46 * s, 6 * s, Math.PI, 0);
+        ctx.moveTo(4 * s, -46 * s);
+        ctx.arc(10 * s, -46 * s, 6 * s, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -32 * s, 7 * s, 0, Math.PI);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawStoryObject(ctx, kind, x, y, s, t) {
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(s, s);
@@ -422,223 +850,157 @@
         ctx.rotate(Math.sin(t * 6) * 0.25);
         ctx.fillStyle = '#facc15';
         ctx.beginPath();
-        ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.arc(0, 0, 28, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#fef08a';
         ctx.beginPath();
-        ctx.arc(0, 0, 20, 0, Math.PI * 2);
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       } else if (kind === 'horse') {
-        const gallop = Math.sin(t * 12) * 8;
+        const gallop = Math.sin(t * 12) * 7;
         ctx.fillStyle = '#92400e';
         ctx.beginPath();
-        ctx.ellipse(0, 0, 44, 22, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 38, 19, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(28, -8);
-        ctx.lineTo(48, -36);
-        ctx.lineTo(66, -28);
-        ctx.lineTo(54, -12);
-        ctx.lineTo(36, 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#451a03';
-        ctx.beginPath();
-        ctx.moveTo(-40, -6);
-        ctx.quadraticCurveTo(-68, -14, -62, 16);
+        ctx.moveTo(24, -7);
+        ctx.lineTo(42, -30);
+        ctx.lineTo(56, -24);
+        ctx.lineTo(46, -10);
+        ctx.lineTo(30, 4);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#78350f';
-        ctx.fillRect(-28 + gallop, 16, 10, 26);
-        ctx.fillRect(-10 - gallop, 16, 10, 26);
-        ctx.fillRect(12 + gallop, 16, 10, 26);
-        ctx.fillRect(26 - gallop, 16, 10, 26);
+        ctx.fillRect(-24 + gallop, 14, 9, 22);
+        ctx.fillRect(14 - gallop, 14, 9, 22);
       } else if (kind === 'crown') {
-        ctx.fillStyle = accent || '#facc15';
+        ctx.fillStyle = '#facc15';
         ctx.beginPath();
-        ctx.moveTo(-42, 24);
-        ctx.lineTo(-48, -24);
-        ctx.lineTo(-18, 4);
-        ctx.lineTo(0, -34);
-        ctx.lineTo(18, 4);
-        ctx.lineTo(48, -24);
-        ctx.lineTo(42, 24);
+        ctx.moveTo(-36, 20);
+        ctx.lineTo(-42, -20);
+        ctx.lineTo(-15, 3);
+        ctx.lineTo(0, -28);
+        ctx.lineTo(15, 3);
+        ctx.lineTo(42, -20);
+        ctx.lineTo(36, 20);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
       } else if (kind === 'palace') {
         ctx.fillStyle = '#fef3c7';
-        ctx.fillRect(-46, -12, 92, 54);
-        ctx.strokeRect(-46, -12, 92, 54);
+        ctx.fillRect(-40, -10, 80, 46);
+        ctx.strokeRect(-40, -10, 80, 46);
         ctx.fillStyle = '#b45309';
         ctx.beginPath();
-        ctx.moveTo(-58, -12);
-        ctx.lineTo(0, -48);
-        ctx.lineTo(58, -12);
+        ctx.moveTo(-50, -10);
+        ctx.lineTo(0, -40);
+        ctx.lineTo(50, -10);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+      } else if (kind === 'ship') {
+        ctx.rotate(Math.sin(t * 4) * 0.08);
         ctx.fillStyle = '#78350f';
-        ctx.fillRect(-14, 10, 28, 32);
-        ctx.strokeRect(-14, 10, 28, 32);
-      } else if (kind === 'sword') {
-        ctx.rotate(Math.sin(t * 5) * 0.2 - 0.4);
-        ctx.fillStyle = '#e2e8f0';
         ctx.beginPath();
-        ctx.moveTo(-6, -42);
-        ctx.lineTo(6, -42);
-        ctx.lineTo(6, 18);
-        ctx.lineTo(-6, 18);
+        ctx.moveTo(-34, 8);
+        ctx.lineTo(34, 8);
+        ctx.lineTo(24, 24);
+        ctx.lineTo(-24, 24);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(0, -28);
+        ctx.lineTo(26, 6);
+        ctx.lineTo(0, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === 'sword') {
+        ctx.rotate(Math.sin(t * 5) * 0.2 - 0.35);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(-5, -36, 10, 48);
+        ctx.strokeRect(-5, -36, 10, 48);
         ctx.fillStyle = '#facc15';
-        ctx.fillRect(-22, 16, 44, 10);
-        ctx.strokeRect(-22, 16, 44, 10);
-        ctx.fillStyle = '#92400e';
-        ctx.fillRect(-6, 26, 12, 20);
-        ctx.strokeRect(-6, 26, 12, 20);
+        ctx.fillRect(-18, 12, 36, 9);
+        ctx.strokeRect(-18, 12, 36, 9);
       } else if (kind === 'island') {
         ctx.fillStyle = '#22c55e';
         ctx.beginPath();
-        ctx.ellipse(0, 12, 56, 20, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 12, 46, 16, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = '#16a34a';
-        ctx.fillRect(-4, -26, 8, 32);
         ctx.fillStyle = '#4ade80';
         ctx.beginPath();
-        ctx.ellipse(-18, -28, 22, 10, -0.3, 0, Math.PI * 2);
-        ctx.ellipse(18, -28, 22, 10, 0.3, 0, Math.PI * 2);
+        ctx.arc(0, -14, 20, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       } else if (kind === 'rocket') {
         ctx.rotate(-0.35);
         ctx.fillStyle = '#f8fafc';
         ctx.beginPath();
-        ctx.ellipse(0, 0, 18, 38, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.moveTo(-16, 18);
-        ctx.lineTo(-32, 36);
-        ctx.lineTo(-10, 32);
-        ctx.moveTo(16, 18);
-        ctx.lineTo(32, 36);
-        ctx.lineTo(10, 32);
+        ctx.ellipse(0, 0, 16, 32, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       } else if (kind === 'ufo') {
         ctx.fillStyle = '#6ee7b7';
         ctx.beginPath();
-        ctx.ellipse(0, 4, 46, 16, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#e0f2fe';
-        ctx.beginPath();
-        ctx.arc(0, -4, 20, Math.PI, 0);
-        ctx.fill();
-        ctx.stroke();
-      } else if (kind === 'star') {
-        ctx.rotate(t * 2);
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const r = i % 2 === 0 ? 34 : 15;
-          const a = (i * Math.PI) / 5;
-          const px = Math.cos(a) * r;
-          const py = Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
+        ctx.ellipse(0, 4, 38, 14, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       } else if (kind === 'plant') {
         ctx.fillStyle = '#ef4444';
-        ctx.fillRect(-20, 4, 40, 32);
-        ctx.strokeRect(-20, 4, 40, 32);
+        ctx.fillRect(-16, 6, 32, 26);
+        ctx.strokeRect(-16, 6, 32, 26);
         ctx.fillStyle = '#4ade80';
         ctx.beginPath();
-        ctx.arc(-14, -10, 18, 0, Math.PI * 2);
-        ctx.arc(14, -10, 18, 0, Math.PI * 2);
-        ctx.arc(0, -22, 20, 0, Math.PI * 2);
+        ctx.arc(0, -10, 22, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       } else {
-        ctx.fillStyle = '#f5ebd6';
+        ctx.fillStyle = '#fde047';
         ctx.beginPath();
-        ctx.arc(0, -14, 26, 0, Math.PI * 2);
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = '#3b82f6';
-        ctx.fillRect(-22, 12, 44, 38);
-        ctx.strokeRect(-22, 12, 44, 38);
-        ctx.fillStyle = '#111827';
-        ctx.beginPath();
-        ctx.arc(-9, -18, 4, 0, Math.PI * 2);
-        ctx.arc(9, -18, 4, 0, Math.PI * 2);
-        ctx.arc(0, -4, 6, 0, Math.PI * 2);
-        ctx.fill();
       }
 
       ctx.restore();
     }
 
-    function drawVisualScene(canvas, scene, progress, t, sceneIdx) {
+    function drawStoryScene(canvas, scene, progress, t, sceneIdx) {
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
       const h = canvas.height;
-      const s = Math.max(0.75, Math.min(w, h) / 540);
+      const s = Math.max(0.7, Math.min(w, h) / 540);
 
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, scene.bgTop || '#1e293b');
-      grad.addColorStop(1, scene.bgBottom || '#0f172a');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+      drawSettingBackground(ctx, scene.setting, w, h, s, t);
 
-      ctx.fillStyle = scene.groundColor || '#334155';
-      ctx.beginPath();
-      ctx.moveTo(0, h * 0.78);
-      ctx.quadraticCurveTo(w * 0.5, h * 0.72, w, h * 0.78);
-      ctx.lineTo(w, h);
-      ctx.lineTo(0, h);
-      ctx.closePath();
-      ctx.fill();
+      if (scene.boardType && scene.boardType !== 'none') {
+        drawBoardProp(ctx, scene.boardType, w * 0.62, h * 0.56, s, t);
+      }
 
-      const items = scene.resolvedItems || detectItemsFromNarration(scene);
-      const count = items.length;
+      if (scene.showRoyal) {
+        const rx = scene.boardType && scene.boardType !== 'none' ? w * 0.24 : w * 0.34;
+        drawRoyalCharacter(ctx, rx, h * 0.72, s, scene.royalMood, t + sceneIdx);
+      }
 
+      if (scene.showNarrator) {
+        const nx = scene.boardType && scene.boardType !== 'none' ? w * 0.22 : w * 0.72;
+        const ny = scene.boardType && scene.boardType !== 'none' ? h * 0.84 : h * 0.74;
+        drawNarratorCharacter(ctx, nx, ny, s * 0.92, scene.narratorMood, t + sceneIdx * 0.7);
+      }
+
+      const items = scene.resolvedItems || ['coin', 'crown'];
       items.forEach((kind, idx) => {
-        const slotX = count === 1
-          ? w * 0.5
-          : w * (0.22 + (idx / (count - 1)) * 0.56);
-
-        let dx = slotX;
-        let dy = h * 0.48;
-
-        if (scene.motionStyle === 'march') {
-          dx = ((slotX + progress * w * 0.25) % (w * 0.85)) + w * 0.075;
-          dy = h * 0.52 + Math.abs(Math.sin(t * 7 + idx)) * -18 * s;
-        } else if (scene.motionStyle === 'float') {
-          dx = slotX + Math.sin(t * 2.5 + idx) * 18 * s;
-          dy = h * 0.42 + Math.cos(t * 3 + idx * 1.5) * 24 * s;
-        } else if (scene.motionStyle === 'burst') {
-          const drop = ((progress * 1.4 + idx * 0.22) % 1);
-          dx = slotX + Math.sin(t * 4 + idx) * 24 * s;
-          dy = h * 0.16 + drop * (h * 0.58);
-        } else {
-          dx = slotX + Math.sin(t * 2 + sceneIdx + idx) * 14 * s;
-          dy = h * 0.46 - Math.abs(Math.sin(t * 5 + idx * 1.3)) * 28 * s;
-        }
-
-        drawVisualObject(ctx, kind, dx, dy, s * (1 + Math.sin(progress * Math.PI) * 0.08), t + idx, scene.accentColor);
+        const ix = w * (0.25 + idx * 0.25);
+        const iy = h * (0.28 + Math.sin(t * 3 + idx * 1.4) * 0.04);
+        drawStoryObject(ctx, kind, ix, iy, s * (1 + Math.sin(progress * Math.PI) * 0.08), t + idx);
       });
     }
 
@@ -685,7 +1047,7 @@
         const t = elapsed / 1000;
 
         if (elapsed >= totalMs) {
-          drawVisualScene(canvas, scenes[scenes.length - 1], 1, t, scenes.length - 1);
+          drawStoryScene(canvas, scenes[scenes.length - 1], 1, t, scenes.length - 1);
           if (recorder && recorder.state === 'recording') recorder.stop();
           rafId = null;
           return;
@@ -694,7 +1056,7 @@
         const idx = Math.min(scenes.length - 1, Math.floor(elapsed / perSceneMs));
         const localStart = idx * perSceneMs;
         const p = Math.min(1, Math.max(0, (elapsed - localStart) / perSceneMs));
-        drawVisualScene(canvas, scenes[idx], p, t, idx);
+        drawStoryScene(canvas, scenes[idx], p, t, idx);
         rafId = requestAnimationFrame(step);
       }
 
