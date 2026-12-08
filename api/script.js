@@ -9,7 +9,8 @@ export default async function handler(req, res) {
       model = '',
       idea = '',
       ratio = '9:16',
-      sceneCount = 6
+      sceneCount = 6,
+      visualStyle = 'auto'
     } = req.body || {};
 
     if (!idea.trim()) {
@@ -18,8 +19,9 @@ export default async function handler(req, res) {
 
     const safeCount = Math.min(10, Math.max(3, Number(sceneCount) || 6));
 
-    const systemPrompt = `Kamu adalah sutradara animasi cerita bergaya ilustrasi 2D bergaris hitam tebal yang ekspresif dan adaptif terhadap tema cerita.
-PENTING: Jangan memaksakan tema kerajaan jika ide cerita bukan tentang kerajaan. Sesuaikan latar belakang, pakaian/peran karakter, papan ilustrasi, dan objek visual dengan konteks cerita pengguna.
+    const systemPrompt = `Kamu adalah sutradara animasi cerita bergaya ilustrasi 2D adaptif terhadap tema cerita dan gaya visual yang dipilih pengguna.
+PENTING: Jangan memaksakan tema kerajaan jika ide cerita bukan tentang kerajaan. Sesuaikan latar belakang, peran karakter, papan ilustrasi, dan objek visual dengan konteks cerita pengguna.
+Gaya visual pilihan pengguna: "${visualStyle}" (jika "auto", pilih gaya visual paling cocok per adegan).
 
 Buat ${safeCount} adegan berurutan berdasarkan ide cerita pengguna.
 Rasio layar: ${ratio}
@@ -31,39 +33,24 @@ Balas HANYA dengan JSON valid (tanpa markdown \`\`\`, tanpa teks pembuka/penutup
   "scenes": [
     {
       "narration": "Kalimat narasi singkat adegan ini",
+      "visualStyle": "cartoon_bold",
       "setting": "city_modern",
       "characterRole": "explorer",
       "characterOutfit": "#2563eb",
       "showBoard": true,
       "boardTheme": "chart",
       "mood": "surprised",
-      "visualItems": ["rocket", "star", "coin"]
+      "visualItems": ["rocket", "star", "globe"]
     }
   ]
 }
 
-Pilihan "setting" (pilih yang benar-benar sesuai cerita):
-- "city_modern": kota modern, gedung, jalanan, dan langit cerah/senja
-- "space_cosmos": luar angkasa, bintang, planet, dan orbit gelap
-- "nature_wild": gunung, pepohonan, padang rumput, dan langit alam
-- "ocean_sea": lautan, ombak, pulau, dan cakrawala
-- "lab_tech": ruang riset/eksperimen/teknologi modern
-- "palace_hall": KHUSUS jika cerita memang bertema kerajaan/istana/sejarah kerajaan
-
-Pilihan "characterRole" (sesuaikan dengan cerita, jangan pakai "royal" kalau bukan kerajaan):
-- "explorer": penjelajah / petualang modern
-- "scientist": peneliti / kreator / pakar
-- "citizen": warga / tokoh cerita sehari-hari
-- "royal": KHUSUS jika cerita memang bertema kerajaan/kaisar/raja
-
-Pilihan "boardTheme":
-- "chart": papan diagram/grafik/ilustrasi konsep
-- "map": papan rute/peta perjalanan
-- "none": tanpa papan, fokus latar, karakter, dan objek
-
-Pilihan "mood": "surprised", "happy", atau "thinking".
-Pilihan "visualItems" (1 sampai 3 item yang nyambung narasi):
-"coin", "horse", "crown", "palace", "ship", "sword", "island", "rocket", "ufo", "star", "plant", "gear", "globe".
+Pilihan "visualStyle": "cartoon_bold", "sketch_paper", "whiteboard_pen", "clay_3d", "map_data", "crt_terminal".
+Pilihan "setting": "city_modern", "space_cosmos", "nature_wild", "ocean_sea", "lab_tech", "palace_hall" (palace_hall HANYA jika cerita memang bertema kerajaan).
+Pilihan "characterRole": "explorer", "scientist", "citizen", "royal" (royal HANYA jika cerita memang bertema kerajaan).
+Pilihan "boardTheme": "chart", "map", "none".
+Pilihan "mood": "surprised", "happy", "thinking".
+Pilihan "visualItems" (1 sampai 3 item): "coin", "horse", "crown", "palace", "ship", "sword", "island", "rocket", "ufo", "star", "plant", "gear", "globe".
 
 Gunakan bahasa Indonesia yang natural dan hidup.`;
 
