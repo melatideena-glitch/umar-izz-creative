@@ -49,80 +49,9 @@
     @media (max-width: 640px) {
       .row-3, .row-2 { grid-template-columns: 1fr; }
     }
-    .style-box {
-      margin-top: 16px;
-      padding: 14px;
-      background: #0b1120;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-    }
-    .cat-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .cat-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid #334155;
-      background: #111827;
-      color: #cbd5e1;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .cat-pill.active {
-      background: #6d28d9;
-      border-color: #8b5cf6;
-      color: #ffffff;
-    }
-    .style-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 640px) {
-      .style-grid { grid-template-columns: 1fr 1fr; }
-    }
-    .style-card {
-      text-align: left;
-      background: #111827;
-      border: 1.5px solid #263244;
-      border-radius: 10px;
-      padding: 10px;
-      cursor: pointer;
-      color: #f8fafc;
-    }
-    .style-card.selected {
-      border-color: #8b5cf6;
-      background: #1e1b4b;
-      box-shadow: 0 0 0 1px #8b5cf6;
-    }
-    .style-badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: #312e81;
-      color: #ddd6fe;
-      margin-bottom: 6px;
-    }
-    .style-title {
-      font-size: 13px;
-      font-weight: 700;
-      display: block;
-    }
-    .style-sub {
-      font-size: 11px;
-      color: #94a3b8;
-      display: block;
-      margin-top: 2px;
-    }
     .btn-primary, .btn-amber, .btn-green {
       width: 100%;
-      margin-top: 14px;
+      margin-top: 16px;
       padding: 13px;
       border: none;
       border-radius: 10px;
@@ -184,7 +113,7 @@
       <h1>🎨 Studio Animasi Cerita Multi-AI</h1>
 
       <label for="ideaInput">Ide Cerita</label>
-      <textarea id="ideaInput" placeholder="Contoh: bagaimana jika dinosaurus masih hidup di bumi modern"></textarea>
+      <textarea id="ideaInput" placeholder="Contoh: perjalanan roket menembus luar angkasa menuju planet baru dan bintang"></textarea>
 
       <div class="row-3">
         <div>
@@ -222,54 +151,6 @@
               <option value="10">10 adegan</option>
             </select>
           </div>
-        </div>
-      </div>
-
-      <div class="style-box">
-        <label style="margin-top:0;">Pilihan Model / Gaya Animasi Sebelum Generate</label>
-        <div class="cat-pills">
-          <button type="button" class="cat-pill active" id="pill_all" onclick="pilihKategori('all')">Semua</button>
-          <button type="button" class="cat-pill" id="pill_fit" onclick="pilihKategori('fit')">Cocok untuk cerita ini</button>
-          <button type="button" class="cat-pill" id="pill_sketch" onclick="pilihKategori('sketch')">Sketsa &amp; Papan</button>
-          <button type="button" class="cat-pill" id="pill_visual" onclick="pilihKategori('visual')">Kartun &amp; 3D</button>
-          <button type="button" class="cat-pill" id="pill_tech" onclick="pilihKategori('tech')">Peta &amp; Layar</button>
-        </div>
-        <div class="style-grid">
-          <button type="button" class="style-card selected" id="style_auto" onclick="pilihGaya('auto')">
-            <span class="style-badge">Rekomendasi</span>
-            <span class="style-title">Cocok untuk Cerita</span>
-            <span class="style-sub">Otomatis menyesuaikan topik</span>
-          </button>
-          <button type="button" class="style-card" id="style_sketch_paper" onclick="pilihGaya('sketch_paper')">
-            <span class="style-badge">Sketsa</span>
-            <span class="style-title">Spidol di Kertas</span>
-            <span class="style-sub">Garis sketsa tinta di kertas terang</span>
-          </button>
-          <button type="button" class="style-card" id="style_whiteboard_pen" onclick="pilihGaya('whiteboard_pen')">
-            <span class="style-badge">Papan Tulis</span>
-            <span class="style-title">Penjelas Papan Tulis</span>
-            <span class="style-sub">Ilustrasi papan &amp; diagram edukasi</span>
-          </button>
-          <button type="button" class="style-card" id="style_cartoon_bold" onclick="pilihGaya('cartoon_bold')">
-            <span class="style-badge">Kartun</span>
-            <span class="style-title">Kartun Garis Tebal</span>
-            <span class="style-sub">Warna hidup &amp; karakter ekspresif</span>
-          </button>
-          <button type="button" class="style-card" id="style_clay_3d" onclick="pilihGaya('clay_3d')">
-            <span class="style-badge">3D &amp; Miniatur</span>
-            <span class="style-title">3D &amp; Miniatur</span>
-            <span class="style-sub">Bentuk bervolume &amp; bayangan halus</span>
-          </button>
-          <button type="button" class="style-card" id="style_map_data" onclick="pilihGaya('map_data')">
-            <span class="style-badge">Peta &amp; Data</span>
-            <span class="style-title">Peta &amp; Data</span>
-            <span class="style-sub">Rute perjalanan, grid &amp; penanda</span>
-          </button>
-          <button type="button" class="style-card" id="style_crt_terminal" onclick="pilihGaya('crt_terminal')">
-            <span class="style-badge">Layar &amp; Cahaya</span>
-            <span class="style-title">Terminal &amp; Layar</span>
-            <span class="style-sub">Grid gelap &amp; cahaya antarmuka</span>
-          </button>
         </div>
       </div>
 
@@ -344,15 +225,6 @@
       ]
     };
 
-    var KATEGORI_GAYA = {
-      all: ['auto', 'sketch_paper', 'whiteboard_pen', 'cartoon_bold', 'clay_3d', 'map_data', 'crt_terminal'],
-      fit: ['auto', 'sketch_paper', 'whiteboard_pen', 'map_data'],
-      sketch: ['sketch_paper', 'whiteboard_pen'],
-      visual: ['cartoon_bold', 'clay_3d'],
-      tech: ['map_data', 'crt_terminal']
-    };
-
-    var gayaTerpilih = 'auto';
     var dataProyek = null;
     var durasiAudioDetik = 24;
     var animFrameId = null;
@@ -368,33 +240,6 @@
         op.value = list[i][0];
         op.textContent = list[i][1];
         mSel.appendChild(op);
-      }
-    }
-
-    function pilihKategori(kat) {
-      var semuaPill = document.querySelectorAll('.cat-pill');
-      for (var i = 0; i < semuaPill.length; i++) semuaPill[i].classList.remove('active');
-      var aktif = document.getElementById('pill_' + kat);
-      if (aktif) aktif.classList.add('active');
-
-      var boleh = KATEGORI_GAYA[kat] || KATEGORI_GAYA.all;
-      var semuaKartu = document.querySelectorAll('.style-card');
-      for (var j = 0; j < semuaKartu.length; j++) {
-        var idKartu = semuaKartu[j].id.replace('style_', '');
-        semuaKartu[j].style.display = (boleh.indexOf(idKartu) !== -1) ? 'block' : 'none';
-      }
-    }
-
-    function pilihGaya(gaya) {
-      gayaTerpilih = gaya;
-      var semuaKartu = document.querySelectorAll('.style-card');
-      for (var i = 0; i < semuaKartu.length; i++) semuaKartu[i].classList.remove('selected');
-      var kartu = document.getElementById('style_' + gaya);
-      if (kartu) kartu.classList.add('selected');
-      if (dataProyek && dataProyek.scenes) {
-        for (var k = 0; k < dataProyek.scenes.length; k++) {
-          dataProyek.scenes[k].visualStyle = gaya !== 'auto' ? gaya : 'cartoon_bold';
-        }
       }
     }
 
@@ -488,10 +333,6 @@
       var isAlam = /\b(hutan|gunung|pohon|alam|hewan|sungai|desa|sawah|dinosaurus|dino)\b/.test(gabung);
       var isTekno = /\b(teknologi|robot|mesin|laboratorium|riset|data|ai|komputer|sains)\b/.test(gabung);
 
-      var styleAktif = gayaTerpilih !== 'auto'
-        ? gayaTerpilih
-        : (adegan.visualStyle || (isAlam ? 'cartoon_bold' : 'cartoon_bold'));
-
       var setting = adegan.setting;
       if (!isKerajaan && setting === 'palace_hall') setting = null;
       if (!setting) {
@@ -539,12 +380,9 @@
 
       return {
         narration: adegan.narration || '',
-        visualStyle: styleAktif,
         setting: setting,
         characterRole: peran,
         characterOutfit: baju,
-        showBoard: adegan.showBoard !== undefined ? Boolean(adegan.showBoard) : (idx % 2 === 1),
-        boardTheme: adegan.boardTheme || (isLaut || styleAktif === 'map_data' ? 'map' : 'chart'),
         mood: adegan.mood || (idx % 2 === 0 ? 'surprised' : 'happy'),
         resolvedItems: itemList.length ? itemList.slice(0, 3) : (isAlam ? ['dino', 'plant', 'star'] : ['globe', 'star'])
       };
@@ -587,21 +425,14 @@
       else { canvas.width = 540; canvas.height = 960; }
 
       btn.disabled = true;
-      btn.textContent = 'Menyusun naskah & gaya animasi...';
+      btn.textContent = 'Menyusun naskah & suara...';
       document.getElementById('scriptVoiceSection').style.display = 'none';
       document.getElementById('animSection').style.display = 'none';
 
       fetch('/api/script', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          provider: prov,
-          model: mod,
-          idea: ide,
-          ratio: rasio,
-          sceneCount: jml,
-          visualStyle: gayaTerpilih
-        })
+        body: JSON.stringify({ provider: prov, model: mod, idea: ide, ratio: rasio, sceneCount: jml })
       })
         .then(function(r) {
           return r.json().then(function(d) {
@@ -631,82 +462,8 @@
         });
     }
 
-    function warnaGaris(ctx, style, s) {
-      if (style === 'sketch_paper') {
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 2.6 * s;
-      } else if (style === 'whiteboard_pen') {
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 2.8 * s;
-      } else if (style === 'crt_terminal') {
-        ctx.strokeStyle = '#22d3ee';
-        ctx.lineWidth = 2.6 * s;
-      } else if (style === 'clay_3d') {
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
-        ctx.lineWidth = 2 * s;
-      } else {
-        ctx.strokeStyle = '#111827';
-        ctx.lineWidth = 3.8 * s;
-      }
-    }
-
     function gambarLatar(ctx, sc, w, h, s, t) {
-      var style = sc.visualStyle || 'cartoon_bold';
       var setting = sc.setting || 'city_modern';
-
-      if (style === 'sketch_paper') {
-        ctx.fillStyle = '#faf7f0';
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = '#e7e0d2';
-        ctx.lineWidth = 1.5 * s;
-        for (var y = 36 * s; y < h; y += 36 * s) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-        }
-        ctx.strokeStyle = '#334155'; ctx.lineWidth = 3 * s;
-        ctx.beginPath(); ctx.moveTo(0, h * 0.78); ctx.lineTo(w, h * 0.78); ctx.stroke();
-        return;
-      }
-      if (style === 'whiteboard_pen') {
-        ctx.fillStyle = '#f1f5f9';
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5 * s;
-        for (var gx = 40 * s; gx < w; gx += 40 * s) {
-          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
-        }
-        for (var gy = 40 * s; gy < h; gy += 40 * s) {
-          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-        }
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3 * s;
-        ctx.beginPath(); ctx.moveTo(0, h * 0.78); ctx.lineTo(w, h * 0.78); ctx.stroke();
-        return;
-      }
-      if (style === 'crt_terminal') {
-        ctx.fillStyle = '#050b14'; ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = 'rgba(34, 211, 238, 0.16)'; ctx.lineWidth = 1.5 * s;
-        for (var cx = 0; cx < w; cx += 36 * s) {
-          ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
-        }
-        for (var cy = 0; cy < h; cy += 36 * s) {
-          ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
-        }
-        ctx.fillStyle = 'rgba(34, 211, 238, 0.12)';
-        ctx.fillRect(0, ((t * 110) % h), w, 16 * s);
-        return;
-      }
-      if (style === 'map_data') {
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)'; ctx.lineWidth = 1.5 * s;
-        for (var mx = 0; mx < w; mx += 44 * s) {
-          ctx.beginPath(); ctx.moveTo(mx, 0); ctx.lineTo(mx, h); ctx.stroke();
-        }
-        for (var my = 0; my < h; my += 44 * s) {
-          ctx.beginPath(); ctx.moveTo(0, my); ctx.lineTo(w, my); ctx.stroke();
-        }
-        ctx.strokeStyle = '#38bdf8'; ctx.setLineDash([8 * s, 8 * s]); ctx.lineWidth = 3.5 * s;
-        ctx.beginPath(); ctx.moveTo(w * 0.15, h * 0.72); ctx.quadraticCurveTo(w * 0.5, h * 0.45, w * 0.85, h * 0.3); ctx.stroke();
-        ctx.setLineDash([]);
-        return;
-      }
       if (setting === 'space_cosmos') {
         var bg = ctx.createLinearGradient(0, 0, 0, h);
         bg.addColorStop(0, '#090d1e'); bg.addColorStop(1, '#1e1b4b');
@@ -728,35 +485,20 @@
         var sea = ctx.createLinearGradient(0, h * 0.56, 0, h);
         sea.addColorStop(0, '#0369a1'); sea.addColorStop(1, '#082f49');
         ctx.fillStyle = sea; ctx.fillRect(0, h * 0.56, w, h * 0.44);
-        ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 3 * s;
-        for (var row = 0; row < 3; row++) {
-          var wy = h * 0.64 + row * 34 * s;
-          var off = Math.sin(t * 3 + row) * 16 * s;
-          ctx.beginPath();
-          for (var wx = -40; wx <= w + 40; wx += 64 * s) {
-            ctx.moveTo(wx + off, wy);
-            ctx.quadraticCurveTo(wx + 16 * s + off, wy - 8 * s, wx + 32 * s + off, wy);
-          }
-          ctx.stroke();
-        }
         return;
       }
       if (setting === 'nature_wild') {
         var nSky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
         nSky.addColorStop(0, '#38bdf8'); nSky.addColorStop(1, '#e0f2fe');
         ctx.fillStyle = nSky; ctx.fillRect(0, 0, w, h * 0.65);
-
         ctx.fillStyle = '#fde047';
         ctx.beginPath(); ctx.arc(w * 0.82, h * 0.14, 34 * s, 0, Math.PI * 2); ctx.fill();
-
         ctx.fillStyle = '#4ade80';
         ctx.beginPath();
         ctx.moveTo(0, h * 0.58); ctx.lineTo(w * 0.28, h * 0.36); ctx.lineTo(w * 0.58, h * 0.58);
         ctx.lineTo(w * 0.84, h * 0.40); ctx.lineTo(w, h * 0.58); ctx.lineTo(w, h); ctx.lineTo(0, h);
         ctx.closePath(); ctx.fill();
-
-        ctx.fillStyle = '#16a34a';
-        ctx.fillRect(0, h * 0.76, w, h * 0.24);
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, h * 0.76, w, h * 0.24);
         return;
       }
       if (setting === 'lab_tech') {
@@ -783,68 +525,52 @@
     }
 
     function gambarKarakter(ctx, sc, x, y, s, t) {
-      var style = sc.visualStyle || 'cartoon_bold';
-      var polosan = (style === 'sketch_paper' || style === 'whiteboard_pen');
-      var baju = polosan ? 'transparent' : (style === 'crt_terminal' ? '#0891b2' : (sc.characterOutfit || '#2563eb'));
-      var kulit = polosan ? 'transparent' : (style === 'crt_terminal' ? '#67e8f9' : '#f1d5b8');
-
-      ctx.save();
-      if (style === 'clay_3d') {
-        ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 14 * s; ctx.shadowOffsetY = 7 * s;
-      }
       var hop = Math.abs(Math.sin(t * 6.5)) * 8 * s;
       var stride = Math.sin(t * 6.5) * 8 * s;
+      ctx.save();
       ctx.translate(x, y - hop);
-      warnaGaris(ctx, style, s);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 3.5 * s;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
 
-      ctx.fillStyle = polosan ? 'transparent' : '#1e293b';
+      ctx.fillStyle = '#1e293b';
       ctx.beginPath();
       ctx.roundRect(-20 * s, 26 * s + stride * 0.5, 15 * s, 38 * s, 6 * s);
       ctx.roundRect(5 * s, 26 * s - stride * 0.5, 15 * s, 38 * s, 6 * s);
-      if (!polosan) ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(-24 * s, -8 * s);
-      ctx.lineTo(-42 * s, 8 * s + stride);
-      ctx.moveTo(24 * s, -8 * s);
-      ctx.lineTo(42 * s, 4 * s - stride);
+      ctx.moveTo(-24 * s, -8 * s); ctx.lineTo(-42 * s, 8 * s + stride);
+      ctx.moveTo(24 * s, -8 * s); ctx.lineTo(42 * s, 4 * s - stride);
       ctx.stroke();
 
-      ctx.fillStyle = baju;
+      ctx.fillStyle = sc.characterOutfit || '#2563eb';
       ctx.beginPath(); ctx.roundRect(-28 * s, -18 * s, 56 * s, 48 * s, 18 * s);
-      if (!polosan) ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = kulit;
+      ctx.fillStyle = '#f1d5b8';
       ctx.beginPath(); ctx.arc(0, -45 * s, 26 * s, 0, Math.PI * 2);
-      if (!polosan) ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = polosan ? 'transparent' : '#1e293b';
-      ctx.beginPath();
-      ctx.arc(0, -47 * s, 27 * s, Math.PI * 1.05, Math.PI * 1.95);
-      ctx.closePath();
-      if (!polosan) ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(0, -47 * s, 27 * s, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = style === 'crt_terminal' ? '#22d3ee' : '#111827';
+      ctx.fillStyle = '#111827';
       ctx.beginPath();
       ctx.arc(-9 * s, -43 * s, 3.6 * s, 0, Math.PI * 2);
       ctx.arc(9 * s, -43 * s, 3.6 * s, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.beginPath();
-      if (sc.mood === 'surprised') ctx.arc(0, -29 * s, 6 * s, 0, Math.PI * 2);
-      else ctx.arc(0, -32 * s, 6.5 * s, 0, Math.PI);
-      if (sc.mood === 'surprised') ctx.fill(); else ctx.stroke();
+      if (sc.mood === 'surprised') { ctx.arc(0, -29 * s, 6 * s, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.arc(0, -32 * s, 6.5 * s, 0, Math.PI); ctx.stroke(); }
 
       ctx.restore();
     }
 
-    function gambarBintang(ctx, cx, cy, rluar, rdalam, polosan) {
+    function gambarBintang(ctx, cx, cy, rluar, rdalam) {
       ctx.beginPath();
       for (var i = 0; i < 10; i++) {
         var r = (i % 2 === 0) ? rluar : rdalam;
@@ -853,95 +579,63 @@
         var py = cy + Math.sin(a) * r;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
-      ctx.closePath();
-      if (!polosan) ctx.fill();
-      ctx.stroke();
+      ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
-    function gambarObjek(ctx, jenis, x, y, s, t, style) {
-      var polosan = (style === 'sketch_paper' || style === 'whiteboard_pen');
+    function gambarObjek(ctx, jenis, x, y, s, t) {
       ctx.save();
-      if (style === 'clay_3d') {
-        ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 12 * s; ctx.shadowOffsetY = 6 * s;
-      }
       ctx.translate(x, y);
       ctx.scale(s, s);
-      warnaGaris(ctx, style, 1);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 3.5;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
 
       if (jenis === 'dino') {
         var walk = Math.sin(t * 5) * 5;
-        ctx.fillStyle = style === 'crt_terminal' ? '#0e7490' : '#16a34a';
+        ctx.fillStyle = '#16a34a';
         ctx.beginPath();
-        ctx.moveTo(-42, 6);
-        ctx.quadraticCurveTo(-24, -18, 12, -14);
-        ctx.quadraticCurveTo(28, -38, 36, -34);
-        ctx.quadraticCurveTo(46, -28, 36, -14);
+        ctx.moveTo(-42, 6); ctx.quadraticCurveTo(-24, -18, 12, -14);
+        ctx.quadraticCurveTo(28, -38, 36, -34); ctx.quadraticCurveTo(46, -28, 36, -14);
         ctx.quadraticCurveTo(26, 16, -42, 6);
-        ctx.closePath();
-        if (!polosan) ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = style === 'crt_terminal' ? '#22d3ee' : '#facc15';
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15';
         ctx.beginPath();
         ctx.moveTo(-18, -12); ctx.lineTo(-12, -24); ctx.lineTo(-6, -13);
         ctx.moveTo(-2, -14); ctx.lineTo(4, -26); ctx.lineTo(10, -14);
-        if (!polosan) ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = style === 'crt_terminal' ? '#0e7490' : '#15803d';
-        ctx.fillRect(-18, 10 + walk * 0.4, 10, 18);
-        ctx.strokeRect(-18, 10 + walk * 0.4, 10, 18);
-        ctx.fillRect(8, 10 - walk * 0.4, 10, 18);
-        ctx.strokeRect(8, 10 - walk * 0.4, 10, 18);
-
-        ctx.fillStyle = style === 'crt_terminal' ? '#22d3ee' : '#111827';
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(-18, 10 + walk * 0.4, 10, 18); ctx.strokeRect(-18, 10 + walk * 0.4, 10, 18);
+        ctx.fillRect(8, 10 - walk * 0.4, 10, 18); ctx.strokeRect(8, 10 - walk * 0.4, 10, 18);
+        ctx.fillStyle = '#111827';
         ctx.beginPath(); ctx.arc(35, -26, 2.8, 0, Math.PI * 2); ctx.fill();
       } else if (jenis === 'rocket') {
         ctx.rotate(-0.35 + Math.sin(t * 4.5) * 0.1);
-        ctx.fillStyle = style === 'crt_terminal' ? '#0e7490' : '#f8fafc';
-        ctx.beginPath(); ctx.ellipse(0, 0, 16, 34, 0, 0, Math.PI * 2);
-        if (!polosan) ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = style === 'crt_terminal' ? '#22d3ee' : '#38bdf8';
-        ctx.beginPath(); ctx.arc(0, -6, 6.5, 0, Math.PI * 2);
-        if (!polosan) ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = style === 'crt_terminal' ? '#155e75' : '#ef4444';
-        ctx.beginPath();
-        ctx.moveTo(-14, 16); ctx.lineTo(-28, 34); ctx.lineTo(-8, 30); ctx.closePath();
-        if (!polosan) ctx.fill(); ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(14, 16); ctx.lineTo(28, 34); ctx.lineTo(8, 30); ctx.closePath();
-        if (!polosan) ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = style === 'crt_terminal' ? '#67e8f9' : '#fb923c';
-        ctx.beginPath();
-        ctx.moveTo(-8, 34); ctx.lineTo(0, 50 + Math.sin(t * 18) * 6); ctx.lineTo(8, 34);
-        ctx.closePath();
-        if (!polosan) ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.ellipse(0, 0, 16, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(0, -6, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.moveTo(-14, 16); ctx.lineTo(-28, 34); ctx.lineTo(-8, 30); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(14, 16); ctx.lineTo(28, 34); ctx.lineTo(8, 30); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath(); ctx.moveTo(-8, 34); ctx.lineTo(0, 50 + Math.sin(t * 18) * 6); ctx.lineTo(8, 34); ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (jenis === 'plant') {
-        ctx.fillStyle = style === 'crt_terminal' ? '#164e63' : '#92400e';
-        ctx.fillRect(-14, 10, 28, 20);
-        ctx.strokeRect(-14, 10, 28, 20);
-        ctx.fillStyle = style === 'crt_terminal' ? '#115e59' : '#22c55e';
-        ctx.beginPath();
-        ctx.arc(0, -4, 20, 0, Math.PI * 2);
-        ctx.arc(-12, 2, 14, 0, Math.PI * 2);
-        ctx.arc(12, 2, 14, 0, Math.PI * 2);
-        if (!polosan) ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(-14, 10, 28, 20); ctx.strokeRect(-14, 10, 28, 20);
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.arc(0, -4, 20, 0, Math.PI * 2); ctx.arc(-12, 2, 14, 0, Math.PI * 2); ctx.arc(12, 2, 14, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
       } else if (jenis === 'globe') {
-        ctx.fillStyle = style === 'crt_terminal' ? '#0369a1' : '#38bdf8';
-        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2);
-        if (!polosan) ctx.fill(); ctx.stroke();
-        ctx.save();
-        ctx.rotate(-0.35);
-        ctx.beginPath(); ctx.ellipse(0, 0, 40, 10, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.rotate(-0.35);
+        ctx.beginPath(); ctx.ellipse(0, 0, 40, 10, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       } else {
         ctx.rotate(Math.sin(t * 3) * 0.25);
-        ctx.fillStyle = style === 'crt_terminal' ? '#22d3ee' : '#fde047';
-        gambarBintang(ctx, 0, 0, 28, 12, polosan);
+        ctx.fillStyle = '#fde047';
+        gambarBintang(ctx, 0, 0, 28, 12);
       }
       ctx.restore();
     }
@@ -950,7 +644,6 @@
       var ctx = canvas.getContext('2d');
       var w = canvas.width; var h = canvas.height;
       var s = Math.max(0.7, Math.min(w, h) / 540);
-      var style = sc.visualStyle || gayaTerpilih || 'cartoon_bold';
 
       ctx.save();
       var zoom = 1 + Math.sin(prog * Math.PI) * 0.04;
@@ -961,11 +654,11 @@
       gambarLatar(ctx, sc, w, h, s, t);
       gambarKarakter(ctx, sc, w * 0.30 + Math.sin(t * 1.4) * 18 * s, h * 0.76, s, t + idx);
 
-      var items = sc.resolvedItems || ['dino', 'plant', 'star'];
+      var items = sc.resolvedItems || ['globe', 'star'];
       for (var i = 0; i < items.length; i++) {
         var ix = w * (0.24 + i * 0.26);
         var iy = h * (0.30 + Math.sin(t * 3.2 + i * 1.5) * 24 * s / h);
-        gambarObjek(ctx, items[i], ix, iy, s, t + i, style);
+        gambarObjek(ctx, items[i], ix, iy, s, t + i);
       }
       ctx.restore();
     }
