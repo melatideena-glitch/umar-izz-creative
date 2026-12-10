@@ -120,6 +120,7 @@
           <label for="providerSelect">AI Pembuat Naskah</label>
           <select id="providerSelect" onchange="gantiProvider()">
             <option value="gemini">Gemini</option>
+            <option value="anoman">Anoman</option>
             <option value="claude">Claude</option>
             <option value="gpt">GPT (OpenAI)</option>
             <option value="deepseek">DeepSeek</option>
@@ -209,6 +210,9 @@
       gemini: [
         ['gemini-3.8-flash', 'Gemini 3.8 Flash'],
         ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite']
+      ],
+      anoman: [
+        ['GANTI_MODEL_ANOMAN', 'Anoman Default']
       ],
       claude: [
         ['claude-sonnet-4-5', 'Claude Sonnet 4.5'],
