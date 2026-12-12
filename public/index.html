@@ -319,8 +319,10 @@
       pixar: 'Pixar-inspired 3D CGI animation style, expressive characters, rich depth lighting',
       realistic: 'photorealistic live-action cinematography, natural lighting, realistic textures',
       whiteboard: 'whiteboard animation style, clean hand-drawn marker sketch on bright white board',
-      popup: '3D paper pop-up book style, layered folded paper craft, miniature diorama depth'
+      popup: 'pop-up book scene, open book spread with layered paper cutouts, folded cardboard tabs, and standing diorama figures popping out from the pages'
     };
+
+    var ATURAN_TANPA_DIALOG = 'no dialogue, no speaking, no mouth talking, silent action only, no subtitles, no text, no watermark';
 
     var acuanTerpilih = 'clay';
     var dataProyek = null;
@@ -435,7 +437,7 @@
       var aksi = nar || ('scene ' + (idx + 1) + ' of story about ' + ideTeks);
 
       return (
-        styleDesc + ', ' + aksi + ', clean framing, no text, no subtitles, no watermark, aspect ratio ' + rasio
+        styleDesc + ', ' + aksi + ', ' + ATURAN_TANPA_DIALOG + ', aspect ratio ' + rasio
       ).replace(/\s+/g, ' ').trim();
     }
 
@@ -528,7 +530,8 @@
           idea: ide,
           ratio: rasio,
           sceneCount: jml,
-          imageStyle: acuanTerpilih
+          imageStyle: acuanTerpilih,
+          noDialogue: true
         })
       })
         .then(function(r) {
