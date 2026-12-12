@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Naskah, Suara & Prompt Adegan Animasi</title>
+  <title>Studio Animasi Cerita Multi-AI</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -49,7 +49,41 @@
     @media (max-width: 640px) {
       .row-3, .row-2 { grid-template-columns: 1fr; }
     }
-    .btn-primary, .btn-amber, .btn-green {
+    .ref-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+    }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    @media (max-width: 640px) {
+      .ref-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .ref-btn {
+      background: #111827;
+      border: 1.5px solid #263244;
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .ref-btn:hover { border-color: #60a5fa; }
+    .ref-btn.active {
+      border-color: #8b5cf6;
+      background: #1e1b4b;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px #8b5cf6;
+    }
+    .btn-primary, .btn-amber {
       width: 100%;
       margin-top: 16px;
       padding: 13px;
@@ -64,8 +98,6 @@
     .btn-primary:hover { background: #1d4ed8; }
     .btn-amber { background: #d97706; }
     .btn-amber:hover { background: #b45309; }
-    .btn-green { background: #059669; }
-    .btn-green:hover { background: #047857; }
     button:disabled { background: #4b5563 !important; cursor: not-allowed; }
     .status { margin-top: 10px; font-size: 13px; color: #f87171; }
     .section-box {
@@ -130,9 +162,7 @@
       overflow-x: auto;
       padding: 4px 2px;
     }
-    .all-lines-box {
-      margin-top: 14px;
-    }
+    .all-lines-box { margin-top: 14px; }
     .all-lines-box textarea {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
@@ -154,7 +184,7 @@
       <h1>🎨 Studio Animasi Cerita Multi-AI</h1>
 
       <label for="ideaInput">Ide Cerita</label>
-      <textarea id="ideaInput" placeholder="Contoh: buat cerita what if indonesia jadi negara adidaya kalahkan cina dan amerika"></textarea>
+      <textarea id="ideaInput" placeholder="Contoh: bagaimana jika masyarakat indonesia adalah alien"></textarea>
 
       <div class="row-3">
         <div>
@@ -193,6 +223,18 @@
               <option value="10">10 adegan</option>
             </select>
           </div>
+        </div>
+      </div>
+
+      <div class="ref-box">
+        <label style="margin-top:0;">Acuan Gaya Gambar Sebelum Generate</label>
+        <div class="ref-grid">
+          <button type="button" class="ref-btn active" id="ref_clay" onclick="pilihAcuan('clay')">1. Model Clay</button>
+          <button type="button" class="ref-btn" id="ref_2d" onclick="pilihAcuan('2d')">2. Model 2D</button>
+          <button type="button" class="ref-btn" id="ref_pixar" onclick="pilihAcuan('pixar')">3. Model 3D Pixar</button>
+          <button type="button" class="ref-btn" id="ref_realistic" onclick="pilihAcuan('realistic')">4. Model Realistik</button>
+          <button type="button" class="ref-btn" id="ref_whiteboard" onclick="pilihAcuan('whiteboard')">5. Model White Board</button>
+          <button type="button" class="ref-btn" id="ref_popup" onclick="pilihAcuan('popup')">6. Model Popup Buku</button>
         </div>
       </div>
 
@@ -271,6 +313,16 @@
       ]
     };
 
+    var GAYA_ACUAN = {
+      clay: '3D clay animation style, handcrafted modeling clay texture, soft studio lighting',
+      '2d': '2D animated illustration style, crisp clean linework, vibrant flat colors',
+      pixar: 'Pixar-inspired 3D CGI animation style, expressive characters, rich depth lighting',
+      realistic: 'photorealistic live-action cinematography, natural lighting, realistic textures',
+      whiteboard: 'whiteboard animation style, clean hand-drawn marker sketch on bright white board',
+      popup: '3D paper pop-up book style, layered folded paper craft, miniature diorama depth'
+    };
+
+    var acuanTerpilih = 'clay';
     var dataProyek = null;
 
     function gantiProvider() {
@@ -284,6 +336,14 @@
         op.textContent = list[i][1];
         mSel.appendChild(op);
       }
+    }
+
+    function pilihAcuan(kode) {
+      acuanTerpilih = kode;
+      var btns = document.querySelectorAll('.ref-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      var aktif = document.getElementById('ref_' + kode);
+      if (aktif) aktif.classList.add('active');
     }
 
     function pcmKeWav(b64, rate) {
@@ -371,23 +431,11 @@
 
     function buatSatuBarisPrompt(adegan, ideTeks, rasio, idx) {
       var nar = (adegan && adegan.narration) ? String(adegan.narration).replace(/\s+/g, ' ').trim() : '';
-      var customPrompt = (adegan && adegan.prompt) ? String(adegan.prompt).replace(/\s+/g, ' ').trim() : '';
-      if (customPrompt) return customPrompt;
-
-      var gabung = ((ideTeks || '') + ' ' + nar).toLowerCase();
-      var latar = 'bright tropical Indonesian neighborhood and coastal scenery with palm trees and warm daylight';
-      if (/laut|kapal|nelayan|ombak|pantai|samudra|pulau/.test(gabung)) {
-        latar = 'turquoise ocean water with gentle ripples, traditional wooden sailboat and coastal village in the background';
-      } else if (/kota|gedung|jalan|rumah|warung|adidaya|teknologi|modern/.test(gabung)) {
-        latar = 'lively Indonesian street with houses, small shopfronts, trees, and warm daylight';
-      } else if (/hutan|gunung|alam|dinosaurus|dino/.test(gabung)) {
-        latar = 'lush green tropical forest and hills under bright sky';
-      }
-
+      var styleDesc = GAYA_ACUAN[acuanTerpilih] || GAYA_ACUAN.clay;
       var aksi = nar || ('scene ' + (idx + 1) + ' of story about ' + ideTeks);
+
       return (
-        '3D stylized clay-like animation scene, expressive cute 3D character with smooth matte shading, ' +
-        aksi + ', set in ' + latar + ', soft daylight, clean framing, no text, no subtitles, no watermark, aspect ratio ' + rasio
+        styleDesc + ', ' + aksi + ', clean framing, no text, no subtitles, no watermark, aspect ratio ' + rasio
       ).replace(/\s+/g, ' ').trim();
     }
 
@@ -474,7 +522,14 @@
       fetch('/api/script', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider: prov, model: mod, idea: ide, ratio: rasio, sceneCount: jml })
+        body: JSON.stringify({
+          provider: prov,
+          model: mod,
+          idea: ide,
+          ratio: rasio,
+          sceneCount: jml,
+          imageStyle: acuanTerpilih
+        })
       })
         .then(function(r) {
           return r.json().then(function(d) {
