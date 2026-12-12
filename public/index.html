@@ -316,10 +316,10 @@
 
         <div class="meta-card">
           <div class="meta-top">
-            <h3 style="margin:0;">Prompt Thumbnail (1 Baris)</h3>
+            <h3 style="margin:0;">Prompt Thumbnail (Dengan Teks Judul Sesuai Topik)</h3>
             <button type="button" class="btn-small" onclick="salinDariId('thumbnailPromptBox', 'Prompt thumbnail disalin.')">Salin</button>
           </div>
-          <textarea id="thumbnailPromptBox" class="mono-area" style="min-height:64px;"></textarea>
+          <textarea id="thumbnailPromptBox" class="mono-area" style="min-height:76px;"></textarea>
         </div>
 
         <div class="meta-card">
@@ -384,7 +384,7 @@
       popup: 'pop-up book scene, open book spread with layered paper cutouts, folded cardboard tabs, and standing diorama figures popping out from the pages'
     };
 
-    var ATURAN_TANPA_DIALOG = 'no dialogue, no speaking, no mouth talking, silent action only, no subtitles, no text, no watermark';
+    var ATURAN_TANPA_DIALOG = 'no dialogue, no speaking, no mouth talking, silent action only, no subtitles, no watermark';
 
     var acuanTerpilih = 'clay';
     var dataProyek = null;
@@ -499,7 +499,7 @@
       var aksi = nar || ('scene ' + (idx + 1) + ' of story about ' + ideTeks);
 
       return (
-        styleDesc + ', ' + aksi + ', ' + ATURAN_TANPA_DIALOG + ', aspect ratio ' + rasio
+        styleDesc + ', ' + aksi + ', ' + ATURAN_TANPA_DIALOG + ', no text, aspect ratio ' + rasio
       ).replace(/\s+/g, ' ').trim();
     }
 
@@ -542,11 +542,24 @@
       allBox.value = lines.join('\n');
     }
 
+    function buatTeksThumbnailSingkat(ideTeks) {
+      var bersih = String(ideTeks || 'WHAT IF')
+        .replace(/^(buat\s+cerita\s+|bagaimana\s+jika\s+)/i, '')
+        .replace(/[^a-zA-Z0-9\s]/g, ' ')
+        .trim()
+        .toUpperCase();
+      var kata = bersih.split(/\s+/).filter(function(w) { return w.length > 0; });
+      if (!kata.length) return 'WHAT IF?!';
+      return kata.slice(0, 4).join(' ') + '?!';
+    }
+
     function isiMetadata(d, ideTeks, narasiGabungan, rasio) {
       var styleDesc = GAYA_ACUAN[acuanTerpilih] || GAYA_ACUAN.clay;
+      var teksThumb = buatTeksThumbnailSingkat(ideTeks);
       var thumbPrompt = (
-        'Eye-catching thumbnail focal scene, ' + styleDesc + ', dramatic composition highlighting ' +
-        ideTeks + ', high contrast, ' + ATURAN_TANPA_DIALOG + ', aspect ratio ' + rasio
+        'Eye-catching video thumbnail scene, ' + styleDesc +
+        ', bold 3D stylized headline text reading "' + teksThumb + '" prominently placed in the upper/side frame with thick outline and high contrast so it is clearly readable, expressive focal subject depicting ' +
+        ideTeks + ', dramatic lighting, ' + ATURAN_TANPA_DIALOG + ', aspect ratio ' + rasio
       ).replace(/\s+/g, ' ').trim();
 
       var ringkasIde = String(ideTeks || 'Cerita Animasi').replace(/\s+/g, ' ').trim();
