@@ -24,6 +24,7 @@
     }
     h1 { margin: 0 0 16px 0; font-size: 22px; }
     h2 { margin: 0 0 10px 0; font-size: 16px; color: #e2e8f0; }
+    h3 { margin: 14px 0 6px 0; font-size: 14px; color: #93c5fd; }
     label { display: block; font-size: 13px; color: #9ca3af; margin: 12px 0 6px; }
     select, textarea, input {
       width: 100%;
@@ -170,11 +171,35 @@
       white-space: pre;
       overflow-x: auto;
     }
-    .copied-toast {
+    .meta-card {
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .mono-area {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
-      color: #34d399;
-      margin-top: 6px;
-      min-height: 16px;
+    }
+    .copied-toast {
+      position: sticky;
+      bottom: 10px;
+      background: #064e3b;
+      border: 1px solid #10b981;
+      color: #a7f3d0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-top: 12px;
+      display: none;
     }
   </style>
 </head>
@@ -284,8 +309,45 @@
           <label for="allPromptsTextarea">Gabungan Prompt Per Baris (Siap Copy)</label>
           <textarea id="allPromptsTextarea" readonly></textarea>
         </div>
-        <div class="copied-toast" id="copyStatus"></div>
       </div>
+
+      <div class="section-box" id="metaSection">
+        <h2>4. Prompt Thumbnail &amp; Metadata (YouTube &amp; Facebook)</h2>
+
+        <div class="meta-card">
+          <div class="meta-top">
+            <h3 style="margin:0;">Prompt Thumbnail (1 Baris)</h3>
+            <button type="button" class="btn-small" onclick="salinDariId('thumbnailPromptBox', 'Prompt thumbnail disalin.')">Salin</button>
+          </div>
+          <textarea id="thumbnailPromptBox" class="mono-area" style="min-height:64px;"></textarea>
+        </div>
+
+        <div class="meta-card">
+          <div class="meta-top">
+            <h3 style="margin:0;">Judul YouTube &amp; Facebook</h3>
+            <button type="button" class="btn-small" onclick="salinDariId('videoTitleBox', 'Judul video disalin.')">Salin</button>
+          </div>
+          <input type="text" id="videoTitleBox" />
+        </div>
+
+        <div class="meta-card">
+          <div class="meta-top">
+            <h3 style="margin:0;">Deskripsi YouTube &amp; Facebook</h3>
+            <button type="button" class="btn-small" onclick="salinDariId('videoDescBox', 'Deskripsi video disalin.')">Salin</button>
+          </div>
+          <textarea id="videoDescBox" style="min-height:140px;"></textarea>
+        </div>
+
+        <div class="meta-card">
+          <div class="meta-top">
+            <h3 style="margin:0;">Tag Video (Pisah Koma)</h3>
+            <button type="button" class="btn-small" onclick="salinDariId('videoTagsBox', 'Tag video disalin.')">Salin</button>
+          </div>
+          <textarea id="videoTagsBox" class="mono-area" style="min-height:70px;"></textarea>
+        </div>
+      </div>
+
+      <div class="copied-toast" id="copyStatus"></div>
     </div>
   </div>
 
@@ -480,8 +542,56 @@
       allBox.value = lines.join('\n');
     }
 
+    function isiMetadata(d, ideTeks, narasiGabungan, rasio) {
+      var styleDesc = GAYA_ACUAN[acuanTerpilih] || GAYA_ACUAN.clay;
+      var thumbPrompt = (
+        'Eye-catching thumbnail focal scene, ' + styleDesc + ', dramatic composition highlighting ' +
+        ideTeks + ', high contrast, ' + ATURAN_TANPA_DIALOG + ', aspect ratio ' + rasio
+      ).replace(/\s+/g, ' ').trim();
+
+      var ringkasIde = String(ideTeks || 'Cerita Animasi').replace(/\s+/g, ' ').trim();
+      var judul = d.title || d.videoTitle || ('Cerita Animasi: ' + ringkasIde.slice(0, 72));
+
+      var deskripsi = d.description || d.videoDescription || (
+        judul + '\n\n' +
+        narasiGabungan + '\n\n' +
+        'Tonton sampai habis dan bagikan ke teman-temanmu di YouTube dan Facebook!\n' +
+        '#animasi #ceritaanimasi #whatif #indonesia #shorts #reels'
+      );
+
+      var kataKunci = ringkasIde
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter(function(k) { return k.length > 2; });
+
+      var tagDasar = ['animasi', 'cerita animasi', 'what if', 'cerita seru', 'fiksi ilmiah', 'youtube shorts', 'facebook reels'];
+      var gabunganTag = kataKunci.concat(tagDasar);
+      var unikTag = [];
+      for (var i = 0; i < gabunganTag.length; i++) {
+        if (unikTag.indexOf(gabunganTag[i]) === -1) unikTag.push(gabunganTag[i]);
+      }
+
+      var tagsText = Array.isArray(d.tags) && d.tags.length
+        ? d.tags.join(', ')
+        : (d.tags || unikTag.slice(0, 15).join(', '));
+
+      document.getElementById('thumbnailPromptBox').value = d.thumbnailPrompt || thumbPrompt;
+      document.getElementById('videoTitleBox').value = judul;
+      document.getElementById('videoDescBox').value = deskripsi;
+      document.getElementById('videoTagsBox').value = tagsText;
+    }
+
+    function salinDariId(idElemen, pesan) {
+      var el = document.getElementById(idElemen);
+      if (!el || !el.value) return;
+      if (typeof el.select === 'function') el.select();
+      salinTeks(el.value, pesan);
+    }
+
     function salinTeks(teks, pesan) {
       var toast = document.getElementById('copyStatus');
+      toast.style.display = 'block';
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(teks).then(function() {
           toast.textContent = pesan;
@@ -494,10 +604,7 @@
     }
 
     function salinSemuaPrompt() {
-      var allBox = document.getElementById('allPromptsTextarea');
-      if (!allBox.value.trim()) return;
-      allBox.select();
-      salinTeks(allBox.value, 'Semua baris prompt berhasil disalin.');
+      salinDariId('allPromptsTextarea', 'Semua baris prompt berhasil disalin.');
     }
 
     function buatNaskah() {
@@ -509,7 +616,7 @@
       var status = document.getElementById('statusMsg');
       var btn = document.getElementById('scriptBtn');
       status.textContent = '';
-      document.getElementById('copyStatus').textContent = '';
+      document.getElementById('copyStatus').style.display = 'none';
 
       if (!ide) {
         status.textContent = 'Isi dulu ide ceritanya di kotak Ide Cerita ya.';
@@ -517,9 +624,10 @@
       }
 
       btn.disabled = true;
-      btn.textContent = 'Menyusun naskah & prompt adegan...';
+      btn.textContent = 'Menyusun naskah, prompt & metadata...';
       document.getElementById('scriptVoiceSection').style.display = 'none';
       document.getElementById('promptsSection').style.display = 'none';
+      document.getElementById('metaSection').style.display = 'none';
 
       fetch('/api/script', {
         method: 'POST',
@@ -549,13 +657,15 @@
 
           dataProyek = { fullNarration: d.fullNarration, scenes: scenes };
 
-          document.getElementById('fullNarrationBox').value =
-            d.fullNarration || scenes.map(function(s) { return s.narration || ''; }).join(' ');
+          var narasiGabungan = d.fullNarration || scenes.map(function(s) { return s.narration || ''; }).join(' ');
+          document.getElementById('fullNarrationBox').value = narasiGabungan;
 
           renderDaftarPrompt(scenes, ide, rasio);
+          isiMetadata(d, ide, narasiGabungan, rasio);
 
           document.getElementById('scriptVoiceSection').style.display = 'block';
           document.getElementById('promptsSection').style.display = 'block';
+          document.getElementById('metaSection').style.display = 'block';
 
           return buatSuara();
         })
